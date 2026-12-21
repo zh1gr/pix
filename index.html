@@ -18,11 +18,12 @@ Original project: https://github.com/zh1gr/pix -->
 @media(max-width:570px){.shell{padding:17px 12px 28px}.hero{grid-template-columns:1fr 1.15fr}.display{min-height:155px;padding:10px}.connection{padding:13px;gap:9px}#deviceName{font-size:17px}.connect-row button{padding:9px;font-size:13px}.facts{gap:5px}.fact{padding:8px 7px}.fact b{font-size:15px}.fact span{font-size:10px}.panel{padding:12px}.actions{grid-template-columns:repeat(3,minmax(0,1fr))}.action{height:74px}.section-head{flex-wrap:wrap}.seg{flex:1}.oled{padding:4px}.display .muted{font-size:10px}}
 @media(max-width:340px){.hero{grid-template-columns:1fr}.display{border-right:0;border-bottom:1px solid var(--line)}.facts{grid-template-columns:repeat(2,1fr)}}
 .bottom a{color:var(--green)}
+.tabs{flex-wrap:wrap} .tabs button{flex:1 1 auto} input[type=text]{background:#111714;color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:11px;width:100%}.profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}.profile-grid .field{min-width:0}.profile-controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.profile-controls button{flex:1 1 130px}.profile-id{font:12px ui-monospace,monospace;overflow-wrap:anywhere}@media(max-width:570px){.profile-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <main class="shell">
-<header><div class="brand"><div class="brand-icon"><canvas id="logo" width="24" height="24" aria-hidden="true"></canvas></div><div><h1>PIX</h1><small>PIXEL controller</small></div></div><span class="version">WEB / 0.1.5</span></header>
+<header><div class="brand"><div class="brand-icon"><canvas id="logo" width="24" height="24" aria-hidden="true"></canvas></div><div><h1>PIX</h1><small>PIXEL controller</small></div></div><span class="version">WEB / 0.1.6</span></header>
 <section class="hero" aria-label="Подключение к PIXEL">
 <div class="display"><div class="oled"><canvas id="face" width="128" height="64" aria-label="Иллюстрация PIXEL"></canvas></div><span class="muted">PIXEL · иллюстрация</span></div>
 <div class="connection"><div class="status" id="connectionStatus" data-kind="idle"><span class="dot"></span><span id="connectionText">Запуск JavaScript…</span></div><h2 id="deviceName">—</h2><div class="connect-row"><button class="primary" id="connect">Подключить</button><button class="ghost" id="disconnect" hidden>Отключить</button></div><p id="connectionHint">Выбери PIXEL в списке Bluetooth. При запросе введи PIN с OLED.</p></div>
@@ -38,7 +39,7 @@ Original project: https://github.com/zh1gr/pix -->
 </details>
 <div id="groupBanner" class="group-banner" role="status" hidden></div>
 <div id="groupPolicyBox" class="field" hidden><label for="groupPolicy">Режим общей сети</label><select id="groupPolicy"><option value="confirmed">С подтверждением готовности</option><option value="legacy">Совместимый (без подтверждения)</option></select></div>
-<nav class="tabs" role="tablist" aria-label="Управление"><button role="tab" id="tab-actions" aria-controls="panel-actions" aria-selected="true" data-tab="actions">Действия</button><button role="tab" id="tab-mood" aria-controls="panel-mood" aria-selected="false" data-tab="mood">Эмоции</button><button role="tab" id="tab-text" aria-controls="panel-text" aria-selected="false" data-tab="text">Текст</button><button role="tab" id="tab-rgb" hidden aria-controls="panel-rgb" aria-selected="false" data-tab="rgb">RGB</button></nav>
+<nav class="tabs" role="tablist" aria-label="Управление"><button role="tab" id="tab-actions" aria-controls="panel-actions" aria-selected="true" data-tab="actions">Действия</button><button role="tab" id="tab-mood" aria-controls="panel-mood" aria-selected="false" data-tab="mood">Эмоции</button><button role="tab" id="tab-text" aria-controls="panel-text" aria-selected="false" data-tab="text">Текст</button><button role="tab" id="tab-rgb" hidden aria-controls="panel-rgb" aria-selected="false" data-tab="rgb">RGB</button><button role="tab" id="tab-profile" hidden aria-controls="panel-profile" aria-selected="false" data-tab="profile">Профиль</button></nav>
 <section class="panel" id="panel-actions" role="tabpanel" aria-labelledby="tab-actions">
 <div class="section-head"><h2>Действие</h2><div class="seg" aria-label="Получатели"><button id="localMode" aria-pressed="true">Один PIXEL</button><button id="groupMode" aria-pressed="false" disabled>Вся сеть</button></div></div>
 <div class="actions" id="actions"></div>
@@ -49,6 +50,21 @@ Original project: https://github.com/zh1gr/pix -->
 <section class="panel" id="panel-text" role="tabpanel" aria-labelledby="tab-text" hidden><div class="section-head"><h2>Сообщение на OLED</h2><div class="seg" aria-label="Получатели"><button id="localTextMode" aria-pressed="true">Один PIXEL</button><button id="groupTextMode" aria-pressed="false" disabled>Вся сеть</button></div></div>
 <div class="field"><label for="message">Текст</label><textarea id="message" rows="3" placeholder="Привет, PIXEL!" spellcheck="false"></textarea><div class="counter"><span>EN / RU / ES / KK</span><span id="byteCount">0 / 96 байт</span></div></div><div class="field"><label for="textDuration">Время отображения</label><select id="textDuration"><option value="0">Автоматически</option><option value="10">10 секунд</option><option value="20">20 секунд</option><option value="30">30 секунд</option><option value="60">60 секунд</option></select></div><button class="primary full" data-send id="sendText" disabled>Показать текст</button><p class="hint" id="textHint">Переносы строк не поддерживаются. Emoji могут не отображаться. Если длинный текст не отправляется, сократи его: соединение может ограничивать размер BLE-пакета.</p></section>
 <section class="panel" id="panel-rgb" role="tabpanel" aria-labelledby="tab-rgb" hidden><div class="section-head"><h2>Цвет LED</h2><span id="rgbSupport" class="muted">Только устройства с RGB</span></div><div class="field"><label for="rgbColor">Цвет и яркость (0–32 на канал)</label><div class="colors"><input type="color" id="rgbColor" value="#80ff30"><output id="rgbValue">16, 32, 6</output></div></div><div class="field"><label for="rgbDuration">Длительность</label><div class="range"><input type="range" id="rgbDuration" min="1" max="5" value="3"><output id="rgbSeconds">3 с</output></div></div><button class="primary full" id="sendRGB" data-send disabled>Включить LED</button></section>
+<section class="panel" id="panel-profile" role="tabpanel" aria-labelledby="tab-profile" hidden>
+<div class="section-head"><h2>Профиль PIXEL</h2><span class="muted profile-id" id="profileID">—</span></div>
+<p class="hint" id="profileStatus">Чтение профиля устройства.</p>
+<div class="field"><label for="profileName">Имя на дисплее</label><input type="text" id="profileName" placeholder="Автоматическое имя" autocomplete="off" spellcheck="false"><div class="counter"><span>Пустое имя = ID устройства</span><span id="profileNameCount">0 / 64 байт</span></div></div>
+<div class="profile-grid">
+<div class="field"><label for="profileLanguage">Язык диалогов</label><select id="profileLanguage"><option value="0">English</option><option value="1">Русский</option><option value="2">Español</option><option value="3">Қазақша</option></select></div>
+<div class="field"><label for="profileMood">Фоновое настроение</label><select id="profileMood"><option value="255">Автоматически</option></select></div>
+</div>
+<div class="field"><label for="profileTraits">Характер</label><select id="profileTraits"><option value="1">Автоматически по MAC</option><option value="0">Свой характер</option></select></div>
+<div class="field"><label for="profilePreset">Шаблон характера</label><select id="profilePreset"><option value="">Выбрать шаблон</option><option value="0">Весёлый</option><option value="1">Ленивый</option><option value="2">Серьёзный</option><option value="3">Саркастичный</option><option value="4">Энергичный</option><option value="5">Любопытный</option><option value="6">Вдумчивый</option><option value="7">Хаотичный</option></select></div>
+<div class="profile-grid" id="profileSliders"></div>
+<p class="hint">Фоновое настроение влияет на естественное поведение; сон и временные эмоции по-прежнему работают. Изменения сохраняются только на подключённом PIXEL.</p>
+<div class="profile-controls"><button class="primary" id="profileSave" disabled>Сохранить профиль</button><button id="profileReload" disabled>Прочитать заново</button><button class="ghost" id="profileReset" disabled>По умолчанию</button></div>
+<p class="hint">Сброс профиля не удаляет историю общения и не меняет сетевой ID.</p>
+</section>
 <div class="tools-row"><button id="ping" data-send disabled>Проверить связь</button><button id="info" data-send disabled>Обновить данные</button><button id="clear" data-send disabled>Сбросить текст / эмоцию</button></div>
 <div class="bottom">
 <details><summary>Как подключиться</summary><p>Android / ПК: Chrome или совместимый браузер с Web Bluetooth. iPhone: открой HTTPS-страницу в Bluefy (Safari сам не поддерживает Web Bluetooth). На некоторых устройствах нужно разрешить Bluetooth в настройках системы.</p><p>Отсоедини nRF Connect или другой BLE-клиент перед подключением. PIN показывается на дисплее PIXEL при сопряжении. После отключения повторный запрос PIN возможен.</p><p>Дополнительные способы поиска находятся в блоке диагностики.</p></details>
@@ -86,13 +102,17 @@ Original project: https://github.com/zh1gr/pix -->
 (function () {
 // Wire v1 — compatible with PIXEL firmware 0.6.5.5+. No mesh secrets or firmware-specific IDs.
 const SERVICE="a7e10000-7c9d-46c8-b330-6a85734b5000";
-const UUID={command:"a7e10001-7c9d-46c8-b330-6a85734b5000",receipt:"a7e10002-7c9d-46c8-b330-6a85734b5000",info:"a7e10003-7c9d-46c8-b330-6a85734b5000"};
+const UUID={command:"a7e10001-7c9d-46c8-b330-6a85734b5000",receipt:"a7e10002-7c9d-46c8-b330-6a85734b5000",info:"a7e10003-7c9d-46c8-b330-6a85734b5000",profile:"a7e10004-7c9d-46c8-b330-6a85734b5000"};
 const actions=[["👋","Привет"],["☕","Кофе"],["💧","Вода"],["🤸","Разминка"],["♫","Танец"],["🎧","Музыка"],["💭","Думать"],["🎉","Праздник"],["🌙","Отдых"],["⭐","Поддержка"],["🎆","Новый год"],["🎄","Рождество"]];
 const moods=["Обычное","Радость","Злость","Грусть","Удивление","Сон","Растерянность","Подмигнуть","Восторг","Скука","Скепсис","Страх"];
 const $=id=>document.getElementById(id);
 const encoder=new TextEncoder();
 const cap={RGB:1,COLLECTIVE:16,HOLIDAY:32,GROUP_TEXT:64,FAST_GROUP:128};
 const TTL=30;
+const traitNames=["Энергия","Позитивность","Любопытство","Лень","Сарказм","Спокойствие"];
+const traitPresets=[[70,95,65,15,5,50],[15,60,20,95,20,80],[45,15,30,20,10,90],[50,20,45,30,95,50],[95,75,80,5,10,10],[65,65,95,15,10,40],[20,50,35,40,15,95],[95,50,95,30,70,5]];
+const traitInputs=[],traitOutputs=[];
+
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let session=null,choosing=false,group=false,textGroup=false,moodGroup=false,groupUntil=0,groupKnown=0,syncTrack=null,logLines=[];
 const ios=/iPhone|iPad|iPod|Bluefy/i.test(navigator.userAgent||"") || (navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
@@ -114,16 +134,30 @@ function textBytes(s,max=96){
  if(!s||/[\u0000-\u001f\u007f-\u009f]/u.test(s)||/[\uD800-\uDFFF]/u.test(s))throw Error("Непустой текст без управляющих символов.");
  const b=encoder.encode(s);if(b.length>max)throw Error("Текст больше "+max+" байт.");return b;
 }
+function profileBytes(name,lang,mood,auto,traits){
+ const b=name?textBytes(name,64):new Uint8Array(0);
+ if(Array.from(name).length>32)throw Error("Имя: максимум 32 символа.");
+ if(!byte(lang,0,3)||!(mood===255||byte(mood,0,11)&&mood!==5)||!byte(auto,0,1)||traits.length!==6||!traits.every(x=>byte(x,0,100)))throw Error("Недопустимые параметры профиля.");
+ return Uint8Array.from([1,lang,mood,auto,...traits,b.length,...b]);
+}
+function decodeProfile(v){
+ const d=view(v,11),p=Array.from(new Uint8Array(d.buffer,d.byteOffset,d.byteLength));
+ if(p.length!==11+p[10]||p.length>75)throw Error("Неверный размер профиля.");
+ const name=new TextDecoder("utf-8",{fatal:true,ignoreBOM:true}).decode(Uint8Array.from(p.slice(11)));
+ const out={name,language:p[1],mood:p[2],auto:p[3],traits:p.slice(4,10)};
+ if(!profileBytes(name,out.language,out.mood,out.auto,out.traits).every((x,i)=>x===p[i]))throw Error("Некорректный профиль.");
+ return out;
+}
 function encodeCommand(op,id,ttl,duration,payload=[]){
  if(!byte(id,1,0xffffffff)||!byte(ttl,1,60)||!byte(duration,0,60)||!Array.from(payload).every(n=>byte(n,0,255)))throw Error("Неверные параметры команды");
  let valid=false,p=Array.from(payload);
- switch(op){case 1:case 6:valid=!p.length&&!duration;break;case 2:case 7:case 9:valid=p.length===1&&byte(p[0],1,12)&&!duration;break;case 3:case 11:valid=p.length===1&&byte(p[0],0,11)&&byte(duration,1,30);break;case 4:case 8:case 10:try{valid=(duration===0||byte(duration,10,60))&&textBytes(new TextDecoder("utf-8",{fatal:true,ignoreBOM:true}).decode(Uint8Array.from(p)),(op===8||op===10)?48:96).length===p.length}catch{}break;case 5:valid=p.length===3&&p.every(n=>byte(n,0,32))&&byte(duration,1,5);break;}
+ switch(op){case 1:case 6:case 13:valid=!p.length&&!duration;break;case 2:case 7:case 9:valid=p.length===1&&byte(p[0],1,12)&&!duration;break;case 3:case 11:valid=p.length===1&&byte(p[0],0,11)&&byte(duration,1,30);break;case 4:case 8:case 10:try{valid=(duration===0||byte(duration,10,60))&&textBytes(new TextDecoder("utf-8",{fatal:true,ignoreBOM:true}).decode(Uint8Array.from(p)),(op===8||op===10)?48:96).length===p.length}catch{}break;case 5:valid=p.length===3&&p.every(n=>byte(n,0,32))&&byte(duration,1,5);break;case 12:try{valid=!duration&&!!decodeProfile(new DataView(Uint8Array.from(p).buffer))}catch{}break;}
  if(!valid)throw Error("Неверная команда для протокола v1");
  const b=new Uint8Array(9+p.length);b.set([1,op]);new DataView(b.buffer).setUint32(2,id,true);b.set([ttl,duration,p.length],6);b.set(p,9);return b;
 }
 function view(v,n){const d=v instanceof DataView?v:new DataView(v.buffer||v,v.byteOffset||0,v.byteLength);if(d.byteLength<n||d.getUint8(0)!==1)throw Error("Несовместимый BLE-протокол.");return d}
 const hex=b=>Array.from(b,n=>n.toString(16).padStart(2,"0")).join("").toUpperCase();
-function decodeInfo(v){let d=view(v,16),u=i=>d.getUint8(i);return{version:[u(1),u(2),u(3),u(4)].join("."),mac:Array.from({length:6},(_,i)=>u(i+5).toString(16).padStart(2,"0")).join(":").toUpperCase(),total:u(11),direct:u(12),caps:u(13),language:u(14),thermal:u(15),sync:d.byteLength>=27&&u(16)===1?{phase:u(17),expected:u(18),ready:u(19),acked:u(20),seconds:d.getUint16(21,true),request:d.getUint32(23,true)}:null}}
+function decodeInfo(v){let d=view(v,16),u=i=>d.getUint8(i);return{version:[u(1),u(2),u(3),u(4)].join("."),mac:Array.from({length:6},(_,i)=>u(i+5).toString(16).padStart(2,"0")).join(":").toUpperCase(),total:u(11),direct:u(12),caps:u(13),language:u(14),thermal:u(15),profile:d.byteLength>=28&&u(27)===1,sync:d.byteLength>=27&&u(16)===1?{phase:u(17),expected:u(18),ready:u(19),acked:u(20),seconds:d.getUint16(21,true),request:d.getUint32(23,true)}:null}}
 function decodeReceipt(v){let d=view(v,12),u=i=>d.getUint8(i);return{status:u(1),op:u(2),id:d.getUint32(3,true),detail:u(7),total:u(8),direct:u(9),caps:u(10)}}
 function status(t,kind="idle"){$("connectionStatus").dataset.kind=kind;$("connectionText").textContent=t}
 function notice(t,kind="idle"){$("notice").dataset.kind=kind;$("notice").textContent=t;if(kind==="error")showDiagnostic()}
@@ -178,6 +212,59 @@ function updateGroup(){
  if(!seconds&&groupUntil){groupUntil=0;renderControls()}
 }
 
+function profileFormBytes(){
+ return profileBytes($("profileName").value,Number($("profileLanguage").value),Number($("profileMood").value),Number($("profileTraits").value),traitInputs.map(x=>Number(x.value)));
+}
+function renderProfileControls(){
+ const supported=!!(isReady()&&session.info.profile);
+ $("tab-profile").hidden=!supported;
+ if(!supported&&$("tab-profile").getAttribute("aria-selected")==="true")selectTab("actions");
+ const loaded=supported&&!!session.profile,free=loaded&&isFree()&&!groupLocked();
+ $("profileID").textContent=supported?"ID: PX"+session.info.mac.replace(/:/g,"").slice(-6):"—";
+ $("profileReload").disabled=!supported||!isFree()||groupLocked();
+ $("profileReset").disabled=!free;
+ for(const id of ["profileName","profileLanguage","profileMood","profileTraits","profilePreset"])$(id).disabled=!free;
+ for(let i=0;i<traitInputs.length;i++){traitInputs[i].disabled=!free||$("profileTraits").value==="1";traitOutputs[i].textContent=traitInputs[i].value}
+ const name=$("profileName").value;let invalid=false;
+ try{profileFormBytes()}catch(e){invalid=true}
+ $("profileNameCount").textContent=Array.from(name).length+" / 32 симв. · "+encoder.encode(name).length+" / 64 байт";
+ $("profileNameCount").classList.toggle("bad",invalid);
+ $("profileSave").disabled=!free||invalid;
+}
+function fillProfile(s,p){
+ s.profile=p;$("profileName").value=p.name;$("profileLanguage").value=String(p.language);$("profileMood").value=String(p.mood);$("profileTraits").value=String(p.auto);$("profilePreset").value="";
+ p.traits.forEach((v,i)=>traitInputs[i].value=String(v));
+ $("deviceName").textContent=p.name||s.device.name||"PX"+s.info.mac.replace(/:/g,"").slice(-6);
+ s.info.language=p.language;renderInfo();$("profileStatus").textContent="Профиль прочитан из устройства.";renderControls();
+}
+async function readProfile(s){
+ if(session!==s||!s.info?.profile)return false;
+ try{
+  if(!s.profileChar){await pauseForBridge();s.profileChar=await deadline(s.service.getCharacteristic(UUID.profile),8000,"Нет характеристики профиля");assertCurrent(s)}
+  await pauseForBridge();
+  const p=decodeProfile(await deadline(s.profileChar.readValue(),8000,"Профиль не отвечает"));assertCurrent(s);fillProfile(s,p);return true;
+ }catch(e){if(session===s){s.profile=null;$("profileStatus").textContent="Профиль не прочитан: "+errorText(e)+". Нажми «Прочитать заново».";log("Profile: "+errorText(e));renderControls()}return false}
+}
+async function reloadProfile(){
+ if(!isFree()||!session.info.profile)return;
+ const s=session;s.refreshing=true;renderControls();
+ try{await readProfile(s)}finally{if(session===s){s.refreshing=false;renderControls()}}
+}
+async function saveProfile(reset=false){
+ if(!isFree()||!session.profile||groupLocked())return;
+ const s=session;let payload;
+ try{payload=reset?[]:profileFormBytes()}catch(e){notice(e.message,"error");return}
+ const r=await send(reset?13:12,0,payload,reset?"Сброс профиля":"Сохранение профиля");
+ if(session!==s)return;
+ if(r?.status===2){
+  await reloadProfile();
+  if(session===s){
+   const expected=reset?null:decodeProfile(new DataView(Uint8Array.from(payload).buffer)),actual=s.profile;
+   const matches=!!actual&&(reset||actual.name===expected.name&&actual.language===expected.language&&actual.mood===expected.mood&&actual.auto===expected.auto&&(expected.auto===1||actual.traits.every((v,i)=>v===expected.traits[i])));
+   notice(matches?"Профиль сохранён и прочитан из PIXEL.":actual?"Устройство подтвердило сохранение, но прочитанные настройки отличаются. Показаны фактические значения.":"Сохранение подтверждено, но повторное чтение не удалось.",matches?"ok":"error");
+  }
+ }else if(!r){$("profileStatus").textContent="Результат сохранения неизвестен. Прочитай профиль перед повтором."}
+}
 function renderControls(){
  const ready=isReady(),free=isFree(),i=session?.info;
  $("connect").disabled=choosing||!!session;for(const id of ["connectAll","connectUuid","connectName"])$(id).disabled=$("connect").disabled;$("disconnect").hidden=!session;
@@ -207,6 +294,7 @@ function renderControls(){
  $("tab-rgb").hidden=!hasRGB;
  if(!hasRGB&&$("tab-rgb").getAttribute("aria-selected")==="true")selectTab("actions");
  $("sendRGB").disabled=!free||!hasRGB||i.thermal===2;
+ renderProfileControls();
 
 }
 function reset(s,reason,kind="idle"){
@@ -247,7 +335,7 @@ async function openConnection(mode="auto"){
   let server=await deadline(connecting,45000,"Время подключения истекло");assertCurrent(s);
   server=server||device.gatt;
   await pauseForBridge();assertCurrent(s);stage("Поиск GATT-сервиса PIXEL");
-  const service=await deadline(server.getPrimaryService(SERVICE),12000,"Сервис PIXEL не найден");assertCurrent(s);
+  const service=await deadline(server.getPrimaryService(SERVICE),12000,"Сервис PIXEL не найден");assertCurrent(s);s.service=service;
   for(const key of ["command","receipt","info"]){
    await pauseForBridge();assertCurrent(s);stage("GATT characteristic: "+key);
    s[key==="info"?"infoChar":key]=await deadline(service.getCharacteristic(UUID[key]),12000,"Нет характеристики "+key);assertCurrent(s);
@@ -267,12 +355,13 @@ async function openConnection(mode="auto"){
   $("deviceName").textContent=device.name||"PX"+info.mac.replace(/:/g,"").slice(-6);
   $("connectionHint").textContent="Команды идут через это устройство.";
   notice("PIXEL готов. Выбери действие или эмоцию.","ok");log("Connected "+info.version+" "+info.mac+(s.notifying?" · notify":" · polling"));
+  if(info.profile)await reloadProfile();
  }catch(error){
   if(s){if(session===s)reset(s,"Не удалось подключиться: "+errorText(error),"error");else if(s.device.gatt.connected&&session?.device!==s.device)try{s.device.gatt.disconnect()}catch(e){}}
   else {status("Не подключён");notice(error&&error.name==="NotFoundError"?"Устройство не выбрано. Попробуй другой режим поиска.":"Bluetooth: "+errorText(error),"error");log(errorText(error))}
  }finally{waiting=false;clearTimeout(watchdog);choosing=false;renderControls()}
 }
-const resultText={3:"Срок ожидания истёк.",4:"Устройство отклонило параметры команды.",5:"PIXEL занят. Попробуй после завершения текущего действия.",6:"Эта функция не поддерживается прошивкой.",7:"Конфликт ID команды. Переподключись.",8:"Устаревший ID команды. Переподключись.",9:"Функция сейчас недоступна (возможно, высокая температура)."};
+const resultText={3:"Срок ожидания истёк.",4:"Устройство отклонило параметры команды.",5:"PIXEL занят. Попробуй после завершения текущего действия.",6:"Эта функция не поддерживается прошивкой.",7:"Конфликт ID команды. Переподключись.",8:"Устаревший ID команды. Переподключись.",9:"Функция сейчас недоступна (температура или ошибка сохранения)."};
 function handleReceipt(s,r){
  if(session!==s||!s.ready)return;
  Object.assign(s.info,{total:r.total,direct:r.direct,caps:r.caps});renderInfo();renderControls();
@@ -295,6 +384,7 @@ async function send(op,duration,payload,label){
  if(op>=9&&op<=11&&(!s.info.sync||groupLocked()))return;
  if((op===2||op===7||op===9)&&payload[0]>10&&!(s.info.caps&cap.HOLIDAY))return;
  if(op===5&&(!(s.info.caps&cap.RGB)||s.info.thermal===2))return;
+ if((op===12||op===13)&&(!s.info.profile||groupLocked()))return;
  if(s.nextId>0xffffffff){notice("Лимит ID соединения; переподключись.","error");return}
  let bytes;try{bytes=encodeCommand(op,s.nextId,TTL,duration,payload)}catch(e){notice(e.message,"error");return}
  const p={id:s.nextId++,op,label,groupLead:op>=9&&op<=11?plannedGroupMs(op,payload.length,s.info.total):op===8?textLeadMs(payload.length,s.info.caps):20000,lastStatus:null,result:null};s.pending=p;renderControls();
@@ -314,6 +404,7 @@ async function send(op,duration,payload,label){
  }catch(error){
   if(session===s&&!p.result){notice(label+" · "+error.message+". Результат неизвестен; повтор не выполняется.","error");log("TX error "+error.message);if(/истекло|Не удалось прочитать ответ/.test(error.message)){reset(s,"Соединение закрыто после тайм-аута","error");return}}
  }finally{if(session===s&&s.pending===p){s.pending=null;renderControls()}}
+ return p.result;
 }
 async function refresh(){
  if(!isFree())return;const s=session;s.refreshing=true;renderControls();
@@ -336,6 +427,19 @@ function drawFace(canvas,mood=0,logo=false){
  if(!logo&&canvas.id==="face"){c.fillStyle="#f4cc54";rect(5,5,4,4);rect(12,5,4,4);rect(19,5,4,4);c.font="7px monospace";c.fillText("PIX",102,10)}
  c.restore();
 }
+moods.forEach((label,i)=>{if(i!==5){const o=document.createElement("option");o.value=String(i);o.textContent=label;$("profileMood").append(o)}});
+traitNames.forEach((label,i)=>{
+ const field=document.createElement("div");field.className="field";
+ const name=document.createElement("label"),input=document.createElement("input"),output=document.createElement("output"),range=document.createElement("div");
+ name.textContent=label;input.type="range";input.min="0";input.max="100";input.value="50";input.id="trait"+i;name.htmlFor=input.id;
+ range.className="range";range.append(input,output);field.append(name,range);$("profileSliders").append(field);traitInputs.push(input);traitOutputs.push(output);
+ input.addEventListener("input",()=>{$("profilePreset").value="";renderProfileControls()});
+});
+$("profilePreset").addEventListener("change",()=>{const k=$("profilePreset").value;if(k!==""&&traitPresets[k]){$("profileTraits").value="0";traitPresets[k].forEach((v,i)=>traitInputs[i].value=String(v));renderProfileControls()}});
+for(const id of ["profileName","profileLanguage","profileMood","profileTraits"])$(id).addEventListener("input",renderProfileControls);
+$("profileSave").addEventListener("click",()=>saveProfile(false));
+$("profileReload").addEventListener("click",reloadProfile);
+$("profileReset").addEventListener("click",()=>{if(window.confirm("Вернуть заводской профиль? Социальная память сохранится."))saveProfile(true)});
 actions.forEach(([symbol,label],i)=>{const b=document.createElement("button");b.className="action";b.dataset.send="";b.disabled=true;const icon=document.createElement("span");icon.textContent=symbol;icon.setAttribute("aria-hidden","true");const t=document.createElement("span");t.textContent=label;b.append(icon,t);b.addEventListener("click",()=>send(group?(strictMode()?9:7):2,0,[i+1],(group?"Вся сеть: ":"")+label));$("actions").append(b)});
 moods.forEach((label,i)=>{const b=document.createElement("button");b.className="action";b.dataset.send="";b.disabled=true;const face=document.createElement("canvas");face.width=128;face.height=64;face.setAttribute("aria-hidden","true");drawFace(face,i);const t=document.createElement("span");t.textContent=label;b.append(face,t);b.addEventListener("click",()=>send(moodGroup?11:3,Number($("moodDuration").value),[i],(moodGroup?"Вся сеть: ":"")+label));$("moods").append(b)});
 drawFace($("face"));drawFace($("logo"),1,true);
@@ -363,7 +467,7 @@ window.__pixBoot.ready=true;
 status(initialBluetooth?"Не подключён":"Проверка BLE");
 notice(initialBluetooth?"Подключи устройство, чтобы отправлять команды.":"Web Bluetooth пока не обнаружен. Нажми «Подключить» для повторной проверки.",initialBluetooth?"idle":"busy");
 if(!initialBluetooth)showDiagnostic();
-log("PIX Web 0.1.5: "+$("diagState").textContent);
+log("PIX Web 0.1.6: "+$("diagState").textContent);
 renderControls();
 let probes=0;
 const probeTimer=setInterval(()=>{
