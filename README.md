@@ -1,4 +1,4 @@
-# PIX Web v0.1.4
+# PIX Web v0.1.5
 
 A lightweight, static Web Bluetooth controller for the [PIXEL](https://github.com/zh1gr/pix) ESP32 companion devices. No backend, build step, framework or cloud data storage is required.
 
@@ -6,7 +6,7 @@ Live controller: https://zh1gr.github.io/pix/
 
 ## Getting started
 
-1. Flash a PIXEL with compatible firmware (v0.6.5.8 recommended).
+1. Flash a PIXEL with compatible firmware (v0.6.6.0 recommended).
 2. Open the controller on an HTTPS page. On desktop/Android, use a Web Bluetooth-compatible browser; on iPhone, use Bluefy (the tested route for this project).
 3. Select a PIXEL, pair using the PIN shown on its OLED and wait for connection.
 4. Choose a local action, face expression, custom text or a group event. RGB controls are displayed only on a board reporting RGB capability.
@@ -17,6 +17,10 @@ Copy **index.html**, **README.md** and **LICENSE** to the root of the GitHub rep
 
 ## Group behavior
 
+On v0.6.6.0+, the default confirmed mode supports group actions, group text and all 12 existing moods. PREPARE collects READY from the neighbors known at request time; a missing READY cancels the event. COMMIT is followed by ACK from recipients. ACK confirms acceptance of the commit, not physical display; partitions and packet loss can still cause partial execution. The status bar reports the phase and counts. Typical maximum preparation + commit budget for up to four neighbors: 20 s for action/mood, 24–33 s for text; more neighbors increase the budget. The compatible (unconfirmed) mode remains available for mixed firmware for action and text. Group custom drawing is planned, not implemented.
+
+### Legacy group mode
+
 - Group actions: start after about 20 seconds.
 - Group text: 48 UTF-8 bytes max; 20–25 seconds on firmware v0.6.5.8+, 45 seconds on v0.6.5.7. The exact countdown depends on fragment count.
 - Local text: up to 96 UTF-8 bytes. Screen fonts support EN/RU/ES/KK; emoji availability is limited.
@@ -25,7 +29,7 @@ Copy **index.html**, **README.md** and **LICENSE** to the root of the GitHub rep
 
 ## BLE interface
 
-GATT v1 service: `a7e10000-7c9d-46c8-b330-6a85734b5000`. Command / receipt / info use suffixes 0001/0002/0003 respectively, with the rest of the UUID unchanged. Opcodes 1–8: ping, action, mood, text, RGB, clear, collective action, collective text. Capabilities are read from Info/Receipt, including bit 7 (fast group text timing); original packet encodings retained.
+GATT v1 service: `a7e10000-7c9d-46c8-b330-6a85734b5000`. Command / receipt / info use suffixes 0001/0002/0003 respectively, with the rest of the UUID unchanged. Opcodes 1–8: ping, action, mood, text, RGB, clear, collective action, collective text. Capabilities are read from Info/Receipt, including bit 7 (fast group text timing); original packet encodings retained. Opcodes 9–11 add confirmed action, text and mood. Info's optional extension (27 bytes total) reports confirmation support and transaction status. Older Info (16 bytes) remains supported.
 
 ## License
 

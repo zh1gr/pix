@@ -22,7 +22,7 @@ Original project: https://github.com/zh1gr/pix -->
 </head>
 <body>
 <main class="shell">
-<header><div class="brand"><div class="brand-icon"><canvas id="logo" width="24" height="24" aria-hidden="true"></canvas></div><div><h1>PIX</h1><small>PIXEL controller</small></div></div><span class="version">WEB / 0.1.4</span></header>
+<header><div class="brand"><div class="brand-icon"><canvas id="logo" width="24" height="24" aria-hidden="true"></canvas></div><div><h1>PIX</h1><small>PIXEL controller</small></div></div><span class="version">WEB / 0.1.5</span></header>
 <section class="hero" aria-label="Подключение к PIXEL">
 <div class="display"><div class="oled"><canvas id="face" width="128" height="64" aria-label="Иллюстрация PIXEL"></canvas></div><span class="muted">PIXEL · иллюстрация</span></div>
 <div class="connection"><div class="status" id="connectionStatus" data-kind="idle"><span class="dot"></span><span id="connectionText">Запуск JavaScript…</span></div><h2 id="deviceName">—</h2><div class="connect-row"><button class="primary" id="connect">Подключить</button><button class="ghost" id="disconnect" hidden>Отключить</button></div><p id="connectionHint">Выбери PIXEL в списке Bluetooth. При запросе введи PIN с OLED.</p></div>
@@ -36,14 +36,15 @@ Original project: https://github.com/zh1gr/pix -->
 <p class="hint">На iPhone сначала UUID. Если список пустой или не появился, закрой выбор (или обнови страницу) и попробуй «Все BLE». Выбирай только свой PIXEL.</p>
 <div class="log" id="bootLog" role="status"></div>
 </details>
-<div id="groupBanner" class="group-banner" hidden></div>
+<div id="groupBanner" class="group-banner" role="status" hidden></div>
+<div id="groupPolicyBox" class="field" hidden><label for="groupPolicy">Режим общей сети</label><select id="groupPolicy"><option value="confirmed">С подтверждением готовности</option><option value="legacy">Совместимый (без подтверждения)</option></select></div>
 <nav class="tabs" role="tablist" aria-label="Управление"><button role="tab" id="tab-actions" aria-controls="panel-actions" aria-selected="true" data-tab="actions">Действия</button><button role="tab" id="tab-mood" aria-controls="panel-mood" aria-selected="false" data-tab="mood">Эмоции</button><button role="tab" id="tab-text" aria-controls="panel-text" aria-selected="false" data-tab="text">Текст</button><button role="tab" id="tab-rgb" hidden aria-controls="panel-rgb" aria-selected="false" data-tab="rgb">RGB</button></nav>
 <section class="panel" id="panel-actions" role="tabpanel" aria-labelledby="tab-actions">
 <div class="section-head"><h2>Действие</h2><div class="seg" aria-label="Получатели"><button id="localMode" aria-pressed="true">Один PIXEL</button><button id="groupMode" aria-pressed="false" disabled>Вся сеть</button></div></div>
 <div class="actions" id="actions"></div>
 <p class="hint" id="actionHint">Действие выполняется только на подключённом PIXEL.</p>
 </section>
-<section class="panel" id="panel-mood" role="tabpanel" aria-labelledby="tab-mood" hidden><div class="section-head"><h2>Выражение лица</h2><span class="muted">Один PIXEL</span></div>
+<section class="panel" id="panel-mood" role="tabpanel" aria-labelledby="tab-mood" hidden><div class="section-head"><h2>Выражение лица</h2><div class="seg" aria-label="Получатели"><button id="localMoodMode" aria-pressed="true">Один PIXEL</button><button id="groupMoodMode" aria-pressed="false" disabled>Вся сеть</button></div></div>
 <div class="actions" id="moods"></div><div class="field"><label for="moodDuration">Длительность эмоции</label><div class="range"><input type="range" id="moodDuration" min="1" max="30" value="10"><output id="moodSeconds">10 с</output></div></div><p class="hint">Изменяет выражение лица, не характер устройства.</p></section>
 <section class="panel" id="panel-text" role="tabpanel" aria-labelledby="tab-text" hidden><div class="section-head"><h2>Сообщение на OLED</h2><div class="seg" aria-label="Получатели"><button id="localTextMode" aria-pressed="true">Один PIXEL</button><button id="groupTextMode" aria-pressed="false" disabled>Вся сеть</button></div></div>
 <div class="field"><label for="message">Текст</label><textarea id="message" rows="3" placeholder="Привет, PIXEL!" spellcheck="false"></textarea><div class="counter"><span>EN / RU / ES / KK</span><span id="byteCount">0 / 96 байт</span></div></div><div class="field"><label for="textDuration">Время отображения</label><select id="textDuration"><option value="0">Автоматически</option><option value="10">10 секунд</option><option value="20">20 секунд</option><option value="30">30 секунд</option><option value="60">60 секунд</option></select></div><button class="primary full" data-send id="sendText" disabled>Показать текст</button><p class="hint" id="textHint">Переносы строк не поддерживаются. Emoji могут не отображаться. Если длинный текст не отправляется, сократи его: соединение может ограничивать размер BLE-пакета.</p></section>
@@ -93,7 +94,7 @@ const encoder=new TextEncoder();
 const cap={RGB:1,COLLECTIVE:16,HOLIDAY:32,GROUP_TEXT:64,FAST_GROUP:128};
 const TTL=30;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-let session=null,choosing=false,group=false,textGroup=false,groupUntil=0,groupKnown=0,logLines=[];
+let session=null,choosing=false,group=false,textGroup=false,moodGroup=false,groupUntil=0,groupKnown=0,syncTrack=null,logLines=[];
 const ios=/iPhone|iPad|iPod|Bluefy/i.test(navigator.userAgent||"") || (navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 const secure=()=>window.isSecureContext===true||(typeof window.isSecureContext==="undefined"&&location.protocol==="https:");
 function bluetooth(){
@@ -116,13 +117,13 @@ function textBytes(s,max=96){
 function encodeCommand(op,id,ttl,duration,payload=[]){
  if(!byte(id,1,0xffffffff)||!byte(ttl,1,60)||!byte(duration,0,60)||!Array.from(payload).every(n=>byte(n,0,255)))throw Error("Неверные параметры команды");
  let valid=false,p=Array.from(payload);
- switch(op){case 1:case 6:valid=!p.length&&!duration;break;case 2:case 7:valid=p.length===1&&byte(p[0],1,12)&&!duration;break;case 3:valid=p.length===1&&byte(p[0],0,11)&&byte(duration,1,30);break;case 4:case 8:try{valid=(duration===0||byte(duration,10,60))&&textBytes(new TextDecoder("utf-8",{fatal:true,ignoreBOM:true}).decode(Uint8Array.from(p)),op===8?48:96).length===p.length}catch{}break;case 5:valid=p.length===3&&p.every(n=>byte(n,0,32))&&byte(duration,1,5);break;}
+ switch(op){case 1:case 6:valid=!p.length&&!duration;break;case 2:case 7:case 9:valid=p.length===1&&byte(p[0],1,12)&&!duration;break;case 3:case 11:valid=p.length===1&&byte(p[0],0,11)&&byte(duration,1,30);break;case 4:case 8:case 10:try{valid=(duration===0||byte(duration,10,60))&&textBytes(new TextDecoder("utf-8",{fatal:true,ignoreBOM:true}).decode(Uint8Array.from(p)),(op===8||op===10)?48:96).length===p.length}catch{}break;case 5:valid=p.length===3&&p.every(n=>byte(n,0,32))&&byte(duration,1,5);break;}
  if(!valid)throw Error("Неверная команда для протокола v1");
  const b=new Uint8Array(9+p.length);b.set([1,op]);new DataView(b.buffer).setUint32(2,id,true);b.set([ttl,duration,p.length],6);b.set(p,9);return b;
 }
 function view(v,n){const d=v instanceof DataView?v:new DataView(v.buffer||v,v.byteOffset||0,v.byteLength);if(d.byteLength<n||d.getUint8(0)!==1)throw Error("Несовместимый BLE-протокол.");return d}
 const hex=b=>Array.from(b,n=>n.toString(16).padStart(2,"0")).join("").toUpperCase();
-function decodeInfo(v){let d=view(v,16),u=i=>d.getUint8(i);return{version:[u(1),u(2),u(3),u(4)].join("."),mac:Array.from({length:6},(_,i)=>u(i+5).toString(16).padStart(2,"0")).join(":").toUpperCase(),total:u(11),direct:u(12),caps:u(13),language:u(14),thermal:u(15)}}
+function decodeInfo(v){let d=view(v,16),u=i=>d.getUint8(i);return{version:[u(1),u(2),u(3),u(4)].join("."),mac:Array.from({length:6},(_,i)=>u(i+5).toString(16).padStart(2,"0")).join(":").toUpperCase(),total:u(11),direct:u(12),caps:u(13),language:u(14),thermal:u(15),sync:d.byteLength>=27&&u(16)===1?{phase:u(17),expected:u(18),ready:u(19),acked:u(20),seconds:d.getUint16(21,true),request:d.getUint32(23,true)}:null}}
 function decodeReceipt(v){let d=view(v,12),u=i=>d.getUint8(i);return{status:u(1),op:u(2),id:d.getUint32(3,true),detail:u(7),total:u(8),direct:u(9),caps:u(10)}}
 function status(t,kind="idle"){$("connectionStatus").dataset.kind=kind;$("connectionText").textContent=t}
 function notice(t,kind="idle"){$("notice").dataset.kind=kind;$("notice").textContent=t;if(kind==="error")showDiagnostic()}
@@ -133,15 +134,62 @@ function isReady(){return !!(session?.ready&&!session.closed&&session.device.gat
 function isFree(){return isReady()&&!session.pending&&!session.refreshing}
 function renderInfo(){const i=session?.info;$("firmware").textContent=i?i.version:"—";$("peers").textContent=i?i.total+" / "+i.direct:"—";$("language").textContent=i?(["EN","RU","ES","KK"][i.language]||"?"):"—";$("thermal").textContent=i?(["Норма","Тепло","Горячо"][i.thermal]||"?"):"—";$("rgbSupport").textContent=i?(i.caps&cap.RGB?"RGB доступен":"На этой плате RGB нет"):"Только устройства с RGB"}
 function textLeadMs(length,caps){return caps&cap.FAST_GROUP?20000+Math.max(0,Math.ceil((length+1)/4)-8)*1000:45000}
-function updateGroup(){let seconds=Math.max(0,Math.ceil((groupUntil-Date.now())/1000));$("groupBanner").hidden=!seconds;$("groupBanner").textContent=seconds?"Общее событие запланировано · ≈ "+seconds+" с · известных соседей: "+groupKnown+" (доставка не подтверждена)":"";if(!seconds&&groupUntil){groupUntil=0;renderControls()}}
+function strictMode(){return !!(session?.info?.sync&&$("groupPolicy").value!=="legacy")}
+function groupLocked(){return groupUntil>Date.now()||!!(syncTrack&&!syncTrack.finalAt)}
+function plannedGroupMs(op,length,peers){
+ let extra=Math.max(0,peers-4),prep=op===10?16000+Math.max(0,Math.ceil((length+2)/4)-4)*1000:12000;
+ return prep+extra*400+8000+extra*250;
+}
+function finishTrack(message,kind){
+ if(!syncTrack||syncTrack.finalAt)return;
+ syncTrack.finalAt=Date.now()+10000;syncTrack.finalText=message;notice(message,kind);renderControls();
+}
+function updateReport(i){
+ let t=syncTrack,r=i?.sync;if(!t||!r||r.request!==t.id||t.finalAt)return;
+ t.report=r;
+ if(r.phase===4)finishTrack("Отменено до COMMIT · готовность "+r.ready+"/"+r.expected+" соседей.","error");
+ else if(r.phase===5)finishTrack("Инициатор не запустил событие; состояние остальных неизвестно.","error");
+ else if(r.phase===3){
+  if(!t.startedAt)t.startedAt=Date.now();
+  if(r.acked===r.expected||Date.now()-t.startedAt>=4000)finishTrack("Запуск инициатора · COMMIT подтверждён "+r.acked+"/"+r.expected+" соседями"+(r.acked<r.expected?" (частичная доставка возможна)":"")+".",r.acked===r.expected?"ok":"error");
+ }
+}
+async function pollGroup(t){
+ if(!isFree()||!session?.info?.sync||syncTrack!==t||t.finalAt)return;
+ const s=session;s.refreshing=true;t.pollAt=Date.now()+1800;
+ try{const i=decodeInfo(await deadline(s.infoChar.readValue(),5000,"Нет статуса группы"));assertCurrent(s);updateData(s,i);updateReport(i)}
+ catch(e){if(session===s)log("Group status: "+errorText(e))}
+ finally{if(session===s){s.refreshing=false;renderControls()}}
+}
+function updateGroup(){
+ if(syncTrack){
+  const t=syncTrack,now=Date.now();
+  if(!t.finalAt&&now>=t.until)finishTrack("Статус группового события неизвестен. Автоматический повтор отключён.","error");
+  if(t.finalAt&&now>=t.finalAt){syncTrack=null;renderControls()}
+  else{
+   const r=t.report;
+   $("groupBanner").hidden=false;
+   $("groupBanner").textContent=t.finalText||(r?(r.phase===3?"Запуск инициатора · ACK "+r.acked+"/"+r.expected:r.phase===2?"COMMIT · ACK "+r.acked+"/"+r.expected+" · ≈ "+r.seconds+" с":"PREPARE · READY "+r.ready+"/"+r.expected+" · ≈ "+r.seconds+" с"):"PREPARE · ожидаем статус · соседей: "+t.expected);
+   if(!t.finalAt&&now>=t.pollAt)pollGroup(t);
+   return;
+  }
+ }
+ let seconds=Math.max(0,Math.ceil((groupUntil-Date.now())/1000));$("groupBanner").hidden=!seconds;$("groupBanner").textContent=seconds?"Общее событие запланировано · ≈ "+seconds+" с · известных соседей: "+groupKnown+" (доставка не подтверждена)":"";
+ if(!seconds&&groupUntil){groupUntil=0;renderControls()}
+}
+
 function renderControls(){
  const ready=isReady(),free=isFree(),i=session?.info;
  $("connect").disabled=choosing||!!session;for(const id of ["connectAll","connectUuid","connectName"])$(id).disabled=$("connect").disabled;$("disconnect").hidden=!session;
  $("groupMode").disabled=!ready||!(i.caps&cap.COLLECTIVE);if($("groupMode").disabled)group=false;
  $("localMode").setAttribute("aria-pressed",String(!group));$("groupMode").setAttribute("aria-pressed",String(group));
- $("actionHint").textContent=group?"Одно устройство передаст событие по сети. Старт примерно через 20 с; доставку каждому участнику подтвердить нельзя.":"Действие выполняется только на подключённом PIXEL.";
+ $("groupPolicyBox").hidden=!ready||!i?.sync||!(group||textGroup||moodGroup);
+ $("groupPolicy").disabled=groupLocked();
+ $("groupMoodMode").disabled=!ready||!strictMode();if($("groupMoodMode").disabled)moodGroup=false;
+ $("localMoodMode").setAttribute("aria-pressed",String(!moodGroup));$("groupMoodMode").setAttribute("aria-pressed",String(moodGroup));
+ $("actionHint").textContent=group?(strictMode()?"Запуск после READY всех известных соседей; при отсутствии готовности отмена.":"Совместимая передача без подтверждения доставки, старт примерно через 20 с."): "Действие выполняется только на подключённом PIXEL.";
  document.querySelectorAll("[data-send]").forEach(b=>b.disabled=!free);
- if(group&&groupUntil>Date.now())document.querySelectorAll("#actions button").forEach(b=>b.disabled=true);
+ if(group&&groupLocked())document.querySelectorAll("#actions button").forEach(b=>b.disabled=true);
  Array.from($("actions").children).slice(10).forEach(b=>{b.hidden=!ready||!(i.caps&cap.HOLIDAY);if(b.hidden)b.disabled=true});
  $("groupTextMode").disabled=!ready||!(i.caps&cap.GROUP_TEXT);if($("groupTextMode").disabled)textGroup=false;
  $("localTextMode").setAttribute("aria-pressed",String(!textGroup));$("groupTextMode").setAttribute("aria-pressed",String(textGroup));
@@ -151,8 +199,10 @@ function renderControls(){
  $("byteCount").textContent=n+" / "+max+" байт";
  let invalid=false;try{textBytes($("message").value,max)}catch{invalid=true}
  $("byteCount").classList.toggle("bad",invalid&&n>0);
- if(invalid||(textGroup&&groupUntil>Date.now()))$("sendText").disabled=true;
- if(textGroup){const lead=textLeadMs(Math.min(48,n||1),i.caps)/1000;$("textHint").textContent="До 48 байт UTF-8. Старт примерно через "+lead+" с. Неполный текст не показывается; доставка не подтверждается."}
+ if(invalid||(textGroup&&groupLocked()))$("sendText").disabled=true;
+ if(textGroup){const lead=(strictMode()?plannedGroupMs(10,Math.min(48,n||1),i.total):textLeadMs(Math.min(48,n||1),i.caps))/1000;
+  $("textHint").textContent="До 48 байт UTF-8. Старт примерно через "+Math.ceil(lead)+" с. "+(strictMode()?"Если известный сосед не готов, запуск отменяется.":"Доставка не подтверждается.");}
+ if(moodGroup&&groupLocked())Array.from($("moods").children).forEach(b=>b.disabled=true);
  const hasRGB=!!(ready&&i&&(i.caps&cap.RGB));
  $("tab-rgb").hidden=!hasRGB;
  if(!hasRGB&&$("tab-rgb").getAttribute("aria-selected")==="true")selectTab("actions");
@@ -161,7 +211,7 @@ function renderControls(){
 }
 function reset(s,reason,kind="idle"){
  if(!s||session!==s)return;
- s.closed=true;s.ready=false;session=null;group=false;textGroup=false;
+ s.closed=true;s.ready=false;session=null;group=false;textGroup=false;moodGroup=false;syncTrack=null;groupUntil=0;$("groupBanner").hidden=true;
  const hadPending=!!s.pending&&!s.pending.result;s.pending=null;
  if(s.receipt&&s.onReceipt&&typeof s.receipt.removeEventListener==="function")s.receipt.removeEventListener("characteristicvaluechanged",s.onReceipt);
  if(typeof s.device.removeEventListener==="function")s.device.removeEventListener("gattserverdisconnected",s.onDisconnect);
@@ -170,7 +220,7 @@ function reset(s,reason,kind="idle"){
  notice(reason+(hadPending?" Результат последней команды неизвестен; повтор автоматически не выполняется.":""),kind);log(reason);renderInfo();renderControls();
 }
 function updateData(s,i){
- assertCurrent(s);s.info=i;renderInfo();renderControls();
+ assertCurrent(s);s.info=i;renderInfo();renderControls();updateReport(i);
 }
 async function openConnection(mode="auto"){
  if(choosing||session)return;
@@ -232,19 +282,22 @@ function handleReceipt(s,r){
  if(r.status===1){notice(p.label+" · в очереди PIXEL…","busy");return}
  p.result=r;
  if(r.status===2){
-  if(p.op===7||p.op===8){groupUntil=Date.now()+p.groupLead;groupKnown=r.detail;updateGroup();notice(p.label+" · запланировано. Известных соседей: "+r.detail+". Это не подтверждение доставки.","ok")}
+  if(p.op>=9&&p.op<=11){
+   groupUntil=0;syncTrack={id:p.id,expected:r.detail,until:Date.now()+p.groupLead+12000,pollAt:0,finalAt:0,report:null};updateGroup();notice(p.label+" · запрос принят; ожидаем READY.","busy");
+  }else if(p.op===7||p.op===8){groupUntil=Date.now()+p.groupLead;groupKnown=r.detail;updateGroup();notice(p.label+" · запланировано. Известных соседей: "+r.detail+". Это не подтверждение доставки.","ok")}
   else notice(p.label+" · "+(p.op===1?"связь подтверждена.":"принято движком PIXEL."),"ok");
  }else notice(p.label+" · "+(resultText[r.status]||"Неизвестный статус: "+r.status),"error");
 }
 async function send(op,duration,payload,label){
  if(!isFree())return;
- const s=session;if(op===7&&(!(s.info.caps&cap.COLLECTIVE)||groupUntil>Date.now()))return;
- if(op===8&&(!(s.info.caps&cap.GROUP_TEXT)||groupUntil>Date.now()))return;
- if((op===2||op===7)&&payload[0]>10&&!(s.info.caps&cap.HOLIDAY))return;
+ const s=session;if((op===7||op===9)&&(!(s.info.caps&cap.COLLECTIVE)||groupLocked()))return;
+ if((op===8||op===10)&&(!(s.info.caps&cap.GROUP_TEXT)||groupLocked()))return;
+ if(op>=9&&op<=11&&(!s.info.sync||groupLocked()))return;
+ if((op===2||op===7||op===9)&&payload[0]>10&&!(s.info.caps&cap.HOLIDAY))return;
  if(op===5&&(!(s.info.caps&cap.RGB)||s.info.thermal===2))return;
  if(s.nextId>0xffffffff){notice("Лимит ID соединения; переподключись.","error");return}
  let bytes;try{bytes=encodeCommand(op,s.nextId,TTL,duration,payload)}catch(e){notice(e.message,"error");return}
- const p={id:s.nextId++,op,label,groupLead:op===8?textLeadMs(payload.length,s.info.caps):20000,lastStatus:null,result:null};s.pending=p;renderControls();
+ const p={id:s.nextId++,op,label,groupLead:op>=9&&op<=11?plannedGroupMs(op,payload.length,s.info.total):op===8?textLeadMs(payload.length,s.info.caps):20000,lastStatus:null,result:null};s.pending=p;renderControls();
  notice(label+" · отправка…","busy");log("TX #"+p.id+" "+hex(bytes));
  try{
   const c=s.command;
@@ -283,12 +336,15 @@ function drawFace(canvas,mood=0,logo=false){
  if(!logo&&canvas.id==="face"){c.fillStyle="#f4cc54";rect(5,5,4,4);rect(12,5,4,4);rect(19,5,4,4);c.font="7px monospace";c.fillText("PIX",102,10)}
  c.restore();
 }
-actions.forEach(([symbol,label],i)=>{const b=document.createElement("button");b.className="action";b.dataset.send="";b.disabled=true;const icon=document.createElement("span");icon.textContent=symbol;icon.setAttribute("aria-hidden","true");const t=document.createElement("span");t.textContent=label;b.append(icon,t);b.addEventListener("click",()=>send(group?7:2,0,[i+1],(group?"Вся сеть: ":"")+label));$("actions").append(b)});
-moods.forEach((label,i)=>{const b=document.createElement("button");b.className="action";b.dataset.send="";b.disabled=true;const face=document.createElement("canvas");face.width=128;face.height=64;face.setAttribute("aria-hidden","true");drawFace(face,i);const t=document.createElement("span");t.textContent=label;b.append(face,t);b.addEventListener("click",()=>send(3,Number($("moodDuration").value),[i],label));$("moods").append(b)});
+actions.forEach(([symbol,label],i)=>{const b=document.createElement("button");b.className="action";b.dataset.send="";b.disabled=true;const icon=document.createElement("span");icon.textContent=symbol;icon.setAttribute("aria-hidden","true");const t=document.createElement("span");t.textContent=label;b.append(icon,t);b.addEventListener("click",()=>send(group?(strictMode()?9:7):2,0,[i+1],(group?"Вся сеть: ":"")+label));$("actions").append(b)});
+moods.forEach((label,i)=>{const b=document.createElement("button");b.className="action";b.dataset.send="";b.disabled=true;const face=document.createElement("canvas");face.width=128;face.height=64;face.setAttribute("aria-hidden","true");drawFace(face,i);const t=document.createElement("span");t.textContent=label;b.append(face,t);b.addEventListener("click",()=>send(moodGroup?11:3,Number($("moodDuration").value),[i],(moodGroup?"Вся сеть: ":"")+label));$("moods").append(b)});
 drawFace($("face"));drawFace($("logo"),1,true);
 $("connect").addEventListener("click",()=>openConnection());$("connectAll").addEventListener("click",()=>openConnection("all"));$("connectUuid").addEventListener("click",()=>openConnection("uuid"));$("connectName").addEventListener("click",()=>openConnection("name"));$("disconnect").addEventListener("click",()=>reset(session,"Отключено пользователем."));
 $("localMode").addEventListener("click",()=>{group=false;renderControls()});$("groupMode").addEventListener("click",()=>{if(isReady()&&(session.info.caps&cap.COLLECTIVE)){group=true;renderControls()}});
 $("localTextMode").addEventListener("click",()=>{textGroup=false;renderControls()});$("groupTextMode").addEventListener("click",()=>{if(isReady()&&(session.info.caps&cap.GROUP_TEXT)){textGroup=true;renderControls()}});
+$("localMoodMode").addEventListener("click",()=>{moodGroup=false;renderControls()});
+$("groupMoodMode").addEventListener("click",()=>{if(isReady()&&strictMode()){moodGroup=true;renderControls()}});
+$("groupPolicy").addEventListener("change",renderControls);
 function selectTab(tab){
  const chosen=$("tab-"+tab);if(!chosen||chosen.hidden)tab="actions";
  document.querySelectorAll("[data-tab]").forEach(b=>{const on=b.dataset.tab===tab&&!b.hidden;b.setAttribute("aria-selected",String(on));b.tabIndex=on?0:-1;$("panel-"+b.dataset.tab).hidden=!on})
@@ -298,7 +354,7 @@ for(const [input,output] of [["moodDuration","moodSeconds"],["rgbDuration","rgbS
 $("message").addEventListener("input",renderControls);
 function rgb(){const h=$("rgbColor").value;return[1,3,5].map(i=>Math.round(parseInt(h.slice(i,i+2),16)*32/255))}
 $("rgbColor").addEventListener("input",()=>$("rgbValue").textContent=rgb().join(", "));$("rgbValue").textContent=rgb().join(", ");
-$("sendText").addEventListener("click",()=>{try{send(textGroup?8:4,Number($("textDuration").value),textBytes($("message").value,textGroup?48:96),textGroup?"Общий текст":"Текст")}catch(e){notice(e.message,"error")}});
+$("sendText").addEventListener("click",()=>{try{send(textGroup?(strictMode()?10:8):4,Number($("textDuration").value),textBytes($("message").value,textGroup?48:96),textGroup?"Общий текст":"Текст")}catch(e){notice(e.message,"error")}});
 $("sendRGB").addEventListener("click",()=>send(5,Number($("rgbDuration").value),rgb(),"RGB"));
 $("ping").addEventListener("click",()=>send(1,0,[],"Ping"));$("clear").addEventListener("click",()=>send(6,0,[],"Сброс текста / эмоции"));$("info").addEventListener("click",refresh);
 setInterval(updateGroup,300);
@@ -307,7 +363,7 @@ window.__pixBoot.ready=true;
 status(initialBluetooth?"Не подключён":"Проверка BLE");
 notice(initialBluetooth?"Подключи устройство, чтобы отправлять команды.":"Web Bluetooth пока не обнаружен. Нажми «Подключить» для повторной проверки.",initialBluetooth?"idle":"busy");
 if(!initialBluetooth)showDiagnostic();
-log("PIX Web 0.1.4: "+$("diagState").textContent);
+log("PIX Web 0.1.5: "+$("diagState").textContent);
 renderControls();
 let probes=0;
 const probeTimer=setInterval(()=>{
