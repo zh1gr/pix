@@ -18,7 +18,7 @@
 </head>
 <body>
 <main class="shell">
-<header><div class="brand"><div class="brand-icon"><canvas id="logo" width="24" height="24" aria-hidden="true"></canvas></div><div><h1>PIX</h1><small>PIXEL controller</small></div></div><span class="version">WEB / 0.1.1</span></header>
+<header><div class="brand"><div class="brand-icon"><canvas id="logo" width="24" height="24" aria-hidden="true"></canvas></div><div><h1>PIX</h1><small>PIXEL controller</small></div></div><span class="version">WEB / 0.1.2</span></header>
 <section class="hero" aria-label="Подключение к PIXEL">
 <div class="display"><div class="oled"><canvas id="face" width="128" height="64" aria-label="Иллюстрация PIXEL"></canvas></div><span class="muted">PIXEL · иллюстрация</span></div>
 <div class="connection"><div class="status" id="connectionStatus" data-kind="idle"><span class="dot"></span><span id="connectionText">Запуск JavaScript…</span></div><h2 id="deviceName">—</h2><div class="connect-row"><button class="primary" id="connect">Подключить</button><button class="ghost" id="disconnect" hidden>Отключить</button></div><p id="connectionHint">Выбери PIXEL в списке Bluetooth. При запросе введи PIN с OLED.</p></div>
@@ -33,7 +33,7 @@
 <div class="log" id="bootLog" role="status"></div>
 </details>
 <div id="groupBanner" class="group-banner" hidden></div>
-<nav class="tabs" role="tablist" aria-label="Управление"><button role="tab" id="tab-actions" aria-controls="panel-actions" aria-selected="true" data-tab="actions">Действия</button><button role="tab" id="tab-mood" aria-controls="panel-mood" aria-selected="false" data-tab="mood">Эмоции</button><button role="tab" id="tab-text" aria-controls="panel-text" aria-selected="false" data-tab="text">Текст</button><button role="tab" id="tab-rgb" aria-controls="panel-rgb" aria-selected="false" data-tab="rgb">RGB</button></nav>
+<nav class="tabs" role="tablist" aria-label="Управление"><button role="tab" id="tab-actions" aria-controls="panel-actions" aria-selected="true" data-tab="actions">Действия</button><button role="tab" id="tab-mood" aria-controls="panel-mood" aria-selected="false" data-tab="mood">Эмоции</button><button role="tab" id="tab-text" aria-controls="panel-text" aria-selected="false" data-tab="text">Текст</button><button role="tab" id="tab-rgb" hidden aria-controls="panel-rgb" aria-selected="false" data-tab="rgb">RGB</button></nav>
 <section class="panel" id="panel-actions" role="tabpanel" aria-labelledby="tab-actions">
 <div class="section-head"><h2>Действие</h2><div class="seg" aria-label="Получатели"><button id="localMode" aria-pressed="true">Один PIXEL</button><button id="groupMode" aria-pressed="false" disabled>Вся сеть</button></div></div>
 <div class="actions" id="actions"></div>
@@ -136,7 +136,10 @@ function renderControls(){
  $("actionHint").textContent=group?"Одно устройство передаст событие по сети. Старт примерно через 20 с; доставку каждому участнику подтвердить нельзя.":"Действие выполняется только на подключённом PIXEL.";
  document.querySelectorAll("[data-send]").forEach(b=>b.disabled=!free);
  if(group&&groupUntil>Date.now())document.querySelectorAll("#actions button").forEach(b=>b.disabled=true);
- $("sendRGB").disabled=!free||!(i.caps&cap.RGB)||i.thermal===2;
+ const hasRGB=!!(ready&&i&&(i.caps&cap.RGB));
+ $("tab-rgb").hidden=!hasRGB;
+ if(!hasRGB&&$("tab-rgb").getAttribute("aria-selected")==="true")selectTab("actions");
+ $("sendRGB").disabled=!free||!hasRGB||i.thermal===2;
  try{textBytes($("message").value)}catch{$("sendText").disabled=true}
 }
 function reset(s,reason,kind="idle"){
@@ -266,8 +269,11 @@ moods.forEach((label,i)=>{const b=document.createElement("button");b.className="
 drawFace($("face"));drawFace($("logo"),1,true);
 $("connect").addEventListener("click",()=>openConnection());$("connectAll").addEventListener("click",()=>openConnection("all"));$("connectUuid").addEventListener("click",()=>openConnection("uuid"));$("connectName").addEventListener("click",()=>openConnection("name"));$("disconnect").addEventListener("click",()=>reset(session,"Отключено пользователем."));
 $("localMode").addEventListener("click",()=>{group=false;renderControls()});$("groupMode").addEventListener("click",()=>{if(isReady()&&(session.info.caps&cap.COLLECTIVE)){group=true;renderControls()}});
-function selectTab(tab){document.querySelectorAll("[data-tab]").forEach(b=>{const on=b.dataset.tab===tab;b.setAttribute("aria-selected",String(on));b.tabIndex=on?0:-1;$("panel-"+b.dataset.tab).hidden=!on})}
-document.querySelectorAll("[data-tab]").forEach((b,i,all)=>{b.addEventListener("click",()=>selectTab(b.dataset.tab));b.addEventListener("keydown",e=>{if(["ArrowLeft","ArrowRight","Home","End"].includes(e.key)){e.preventDefault();const j=e.key==="Home"?0:e.key==="End"?all.length-1:(i+(e.key==="ArrowLeft"?-1:1)+all.length)%all.length;selectTab(all[j].dataset.tab);all[j].focus()}})});selectTab("actions");
+function selectTab(tab){
+ const chosen=$("tab-"+tab);if(!chosen||chosen.hidden)tab="actions";
+ document.querySelectorAll("[data-tab]").forEach(b=>{const on=b.dataset.tab===tab&&!b.hidden;b.setAttribute("aria-selected",String(on));b.tabIndex=on?0:-1;$("panel-"+b.dataset.tab).hidden=!on})
+}
+document.querySelectorAll("[data-tab]").forEach(b=>{b.addEventListener("click",()=>selectTab(b.dataset.tab));b.addEventListener("keydown",e=>{if(["ArrowLeft","ArrowRight","Home","End"].includes(e.key)){e.preventDefault();const all=Array.from(document.querySelectorAll("[data-tab]")).filter(t=>!t.hidden),i=all.indexOf(b);if(i<0)return;const j=e.key==="Home"?0:e.key==="End"?all.length-1:(i+(e.key==="ArrowLeft"?-1:1)+all.length)%all.length;selectTab(all[j].dataset.tab);all[j].focus()}})});selectTab("actions");
 for(const [input,output] of [["moodDuration","moodSeconds"],["rgbDuration","rgbSeconds"]])$(input).addEventListener("input",()=>$(output).textContent=$(input).value+" с");
 $("message").addEventListener("input",()=>{const n=encoder.encode($("message").value).length;let invalid=false;try{textBytes($("message").value)}catch{invalid=n>0}$("byteCount").textContent=n+" / 96 байт";$("byteCount").classList.toggle("bad",invalid);renderControls()});
 function rgb(){const h=$("rgbColor").value;return[1,3,5].map(i=>Math.round(parseInt(h.slice(i,i+2),16)*32/255))}
@@ -281,7 +287,7 @@ window.__pixBoot.ready=true;
 status(initialBluetooth?"Не подключён":"Проверка BLE");
 notice(initialBluetooth?"Подключи устройство, чтобы отправлять команды.":"Web Bluetooth пока не обнаружен. Нажми «Подключить» для повторной проверки.",initialBluetooth?"idle":"busy");
 if(!initialBluetooth)showDiagnostic();
-log("PIX Web 0.1.1: "+$("diagState").textContent);
+log("PIX Web 0.1.2: "+$("diagState").textContent);
 renderControls();
 let probes=0;
 const probeTimer=setInterval(()=>{
