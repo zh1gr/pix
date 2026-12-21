@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101413">
+<meta name="color-scheme" content="dark">
+<title>PIX — управление PIXEL</title>
+<style>
+:root{color-scheme:dark;--bg:#101413;--panel:#191f1d;--line:#303a35;--fg:#f1f5f1;--muted:#a0ada5;--green:#d0fa76;--yellow:#ffc974;--red:#ff9995;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg)}button,input,select,textarea{font:inherit}button{cursor:pointer;touch-action:manipulation}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--green);outline-offset:3px}button:disabled,input:disabled,textarea:disabled,select:disabled{opacity:.4;cursor:not-allowed}button{color:var(--fg);background:#242d28;border:1px solid var(--line);border-radius:12px;padding:12px 15px;min-height:44px;font-weight:650}button:not(:disabled):hover{border-color:var(--green)}.primary{background:var(--green);color:#19230c;border-color:var(--green)}.ghost{background:transparent}.shell{max-width:850px;margin:auto;padding:24px 18px 38px}header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}.brand{display:flex;align-items:center;gap:11px}.brand-icon{width:39px;height:39px;background:var(--green);color:#172108;border-radius:10px;display:grid;place-items:center}.brand-icon canvas{width:27px;height:27px;image-rendering:pixelated}.brand h1{font-size:24px;line-height:1;margin:0;letter-spacing:-1px}small,.muted{color:var(--muted);font-size:12px}.version{font:12px ui-monospace,monospace;color:var(--muted)}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:0;padding:0;border-radius:20px;overflow:hidden;background:var(--panel);border:1px solid var(--line);margin-bottom:12px}.display{min-height:202px;background:#111816;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:13px;padding:20px;border-right:1px solid var(--line)}.oled{width:min(100%,226px);aspect-ratio:2;background:#050908;border:1px solid #34443a;border-radius:8px;padding:7px;box-shadow:0 0 20px #96f76e0c inset}.oled canvas{width:100%;height:100%;image-rendering:pixelated}.connection{padding:20px;display:flex;flex-direction:column;gap:13px;justify-content:center}.status{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:13px}.dot{width:9px;height:9px;border-radius:50%;background:#6f7e75}.status[data-kind=ok] .dot{background:var(--green);box-shadow:0 0 10px #c4ff6655}.status[data-kind=busy] .dot{background:var(--yellow)}.status[data-kind=error] .dot{background:var(--red)}#deviceName{font:700 23px ui-monospace,monospace;word-break:break-word;margin:0}.connect-row{display:flex;gap:8px}.connect-row button:first-child{flex:1}.connection p{margin:0;font-size:12px;line-height:1.5;color:var(--muted)}.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}.fact{padding:11px 12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;min-width:0}.fact b{display:block;font-size:17px;line-height:1.5;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.fact span{font-size:11px;color:var(--muted)}
+.notice{border:1px solid var(--line);background:var(--panel);padding:12px 14px;border-radius:12px;margin-bottom:15px;display:flex;gap:10px;align-items:flex-start;min-height:49px;font-size:13px;line-height:1.5;overflow-wrap:anywhere}.notice::before{content:"";flex:0 0 7px;height:7px;background:var(--muted);border-radius:50%;margin-top:6px}.notice[data-kind=ok]::before{background:var(--green)}.notice[data-kind=busy]::before{background:var(--yellow)}.notice[data-kind=error]::before{background:var(--red)}.notice[data-kind=error]{border-color:#754640}.notice[data-kind=busy]{border-color:#665639}
+.tabs{display:flex;gap:5px;padding:4px;background:#171c19;border:1px solid var(--line);border-radius:13px;margin-bottom:12px}.tabs button{flex:1;background:transparent;border:0;color:var(--muted);padding:10px 8px;min-height:40px;font-size:14px}.tabs button[aria-selected=true]{background:#303c2c;color:var(--green)}.panel{padding:18px;background:var(--panel);border:1px solid var(--line);border-radius:16px}.panel[hidden], [hidden]{display:none!important}.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:13px}.section-head h2{font-size:16px;margin:0}.seg{display:flex;border:1px solid var(--line);border-radius:11px;padding:3px;gap:3px;background:#111613}.seg button{padding:7px 10px;min-height:34px;flex:1;border:0;background:transparent;font-size:12px;color:var(--muted)}.seg button[aria-pressed=true]{background:#3b472e;color:var(--green)}.actions{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.action{height:86px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px 3px;background:#212924;min-width:0;font-size:12px;font-weight:600;overflow-wrap:anywhere}.action span:first-child{font-size:25px;line-height:1.1}.action canvas{width:39px;height:25px;image-rendering:pixelated}.hint{font-size:12px;color:var(--muted);line-height:1.5;margin:12px 0 0}.tools-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.tools-row button{flex:1;font-size:13px;padding:10px}.field{display:flex;flex-direction:column;gap:7px;margin-top:14px}.field label{font-size:13px;color:var(--muted)}textarea,select,input[type=number]{background:#111714;color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:11px;width:100%}textarea{min-height:95px;resize:vertical;line-height:1.5}input[type=range]{width:100%;accent-color:var(--green)}.range{display:grid;grid-template-columns:1fr 55px;gap:12px;align-items:center}.range output{text-align:right;color:var(--green);font:14px ui-monospace,monospace}.counter{display:flex;justify-content:space-between;gap:12px;font-size:12px;color:var(--muted)}.counter .bad{color:var(--red)}.full{width:100%;margin-top:12px}.colors{display:flex;align-items:center;gap:12px}.colors input{width:55px;height:42px;border:0;border-radius:8px;padding:3px;background:#111714}.colors output{color:var(--muted);font:13px ui-monospace,monospace}.bottom{margin-top:16px;color:var(--muted);font-size:12px;line-height:1.6}.bottom details{border-top:1px solid var(--line);padding:13px 0}.bottom summary{cursor:pointer;font-weight:600;color:var(--fg)}.bottom button{font-size:12px;margin:8px 0}.bottom p{margin:8px 0}.log{font:11px ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:180px;overflow:auto;margin:10px 0 0;color:var(--muted)}.group-banner{padding:10px 12px;margin:0 0 12px;border:1px solid #52633c;border-radius:10px;background:#263221;color:var(--green);font-size:13px}.rowline{display:flex;justify-content:space-between;gap:10px;align-items:center}.rowline>button{flex-shrink:0}
+@media(max-width:570px){.shell{padding:17px 12px 28px}.hero{grid-template-columns:1fr 1.15fr}.display{min-height:155px;padding:10px}.connection{padding:13px;gap:9px}#deviceName{font-size:17px}.connect-row button{padding:9px;font-size:13px}.facts{gap:5px}.fact{padding:8px 7px}.fact b{font-size:15px}.fact span{font-size:10px}.panel{padding:12px}.actions{grid-template-columns:repeat(3,minmax(0,1fr))}.action{height:74px}.section-head{flex-wrap:wrap}.seg{flex:1}.oled{padding:4px}.display .muted{font-size:10px}}
+@media(max-width:340px){.hero{grid-template-columns:1fr}.display{border-right:0;border-bottom:1px solid var(--line)}.facts{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<main class="shell">
+<header><div class="brand"><div class="brand-icon"><canvas id="logo" width="24" height="24" aria-hidden="true"></canvas></div><div><h1>PIX</h1><small>PIXEL controller</small></div></div><span class="version">WEB / 0.1.0</span></header>
+<section class="hero" aria-label="Подключение к PIXEL">
+<div class="display"><div class="oled"><canvas id="face" width="128" height="64" aria-label="Иллюстрация PIXEL"></canvas></div><span class="muted">PIXEL · иллюстрация</span></div>
+<div class="connection"><div class="status" id="connectionStatus" data-kind="idle"><span class="dot"></span><span id="connectionText">Не подключён</span></div><h2 id="deviceName">—</h2><div class="connect-row"><button class="primary" id="connect">Подключить</button><button class="ghost" id="disconnect" hidden>Отключить</button></div><p id="connectionHint">Выбери PIXEL в списке Bluetooth. При запросе введи PIN с OLED.</p></div>
+</section>
+<div class="facts"><div class="fact"><span>Прошивка</span><b id="firmware">—</b></div><div class="fact"><span>Сеть / рядом</span><b id="peers">—</b></div><div class="fact"><span>Язык</span><b id="language">—</b></div><div class="fact"><span>Температура</span><b id="thermal">—</b></div></div>
+<div id="notice" class="notice" role="status" aria-live="polite">Подключи устройство, чтобы отправлять команды.</div>
+<div id="groupBanner" class="group-banner" hidden></div>
+<nav class="tabs" role="tablist" aria-label="Управление"><button role="tab" id="tab-actions" aria-controls="panel-actions" aria-selected="true" data-tab="actions">Действия</button><button role="tab" id="tab-mood" aria-controls="panel-mood" aria-selected="false" data-tab="mood">Эмоции</button><button role="tab" id="tab-text" aria-controls="panel-text" aria-selected="false" data-tab="text">Текст</button><button role="tab" id="tab-rgb" aria-controls="panel-rgb" aria-selected="false" data-tab="rgb">RGB</button></nav>
+<section class="panel" id="panel-actions" role="tabpanel" aria-labelledby="tab-actions">
+<div class="section-head"><h2>Действие</h2><div class="seg" aria-label="Получатели"><button id="localMode" aria-pressed="true">Один PIXEL</button><button id="groupMode" aria-pressed="false" disabled>Вся сеть</button></div></div>
+<div class="actions" id="actions"></div>
+<p class="hint" id="actionHint">Действие выполняется только на подключённом PIXEL.</p>
+</section>
+<section class="panel" id="panel-mood" role="tabpanel" aria-labelledby="tab-mood" hidden><div class="section-head"><h2>Выражение лица</h2><span class="muted">Один PIXEL</span></div>
+<div class="actions" id="moods"></div><div class="field"><label for="moodDuration">Длительность эмоции</label><div class="range"><input type="range" id="moodDuration" min="1" max="30" value="10"><output id="moodSeconds">10 с</output></div></div><p class="hint">Изменяет выражение лица, не характер устройства.</p></section>
+<section class="panel" id="panel-text" role="tabpanel" aria-labelledby="tab-text" hidden><div class="section-head"><h2>Сообщение на OLED</h2><span class="muted">Один PIXEL</span></div>
+<div class="field"><label for="message">Текст</label><textarea id="message" rows="3" placeholder="Привет, PIXEL!" spellcheck="false"></textarea><div class="counter"><span>EN / RU / ES / KK</span><span id="byteCount">0 / 96 байт</span></div></div><div class="field"><label for="textDuration">Время отображения</label><select id="textDuration"><option value="0">Автоматически</option><option value="10">10 секунд</option><option value="20">20 секунд</option><option value="30">30 секунд</option><option value="60">60 секунд</option></select></div><button class="primary full" data-send id="sendText" disabled>Показать текст</button><p class="hint">Переносы строк не поддерживаются. Emoji могут не отображаться. Если длинный текст не отправляется, сократи его: соединение может ограничивать размер BLE-пакета.</p></section>
+<section class="panel" id="panel-rgb" role="tabpanel" aria-labelledby="tab-rgb" hidden><div class="section-head"><h2>Цвет LED</h2><span id="rgbSupport" class="muted">Только устройства с RGB</span></div><div class="field"><label for="rgbColor">Цвет и яркость (0–32 на канал)</label><div class="colors"><input type="color" id="rgbColor" value="#80ff30"><output id="rgbValue">16, 32, 6</output></div></div><div class="field"><label for="rgbDuration">Длительность</label><div class="range"><input type="range" id="rgbDuration" min="1" max="5" value="3"><output id="rgbSeconds">3 с</output></div></div><button class="primary full" id="sendRGB" data-send disabled>Включить LED</button></section>
+<div class="tools-row"><button id="ping" data-send disabled>Проверить связь</button><button id="info" data-send disabled>Обновить данные</button><button id="clear" data-send disabled>Сбросить текст / эмоцию</button></div>
+<div class="bottom">
+<details><summary>Как подключиться</summary><p>Android / ПК: Chrome или совместимый браузер с Web Bluetooth. iPhone: открой HTTPS-страницу в Bluefy (Safari сам не поддерживает Web Bluetooth). На некоторых устройствах нужно разрешить Bluetooth в настройках системы.</p><p>Отсоедини nRF Connect или другой BLE-клиент перед подключением. PIN показывается на дисплее PIXEL при сопряжении. После отключения повторный запрос PIN возможен.</p><button class="ghost" id="connectAll">Расширенный выбор устройств</button><p>Используй, если PIXEL не виден по имени или UUID. Выбирай только своё устройство PX…</p></details>
+<details><summary>Журнал соединения</summary><div class="log" id="log">Пока нет событий.</div></details>
+<p>Команды передаются напрямую по Bluetooth. Без сервера и отправки данных в интернет.</p>
+</div>
+</main>
+<script>
+"use strict";
+// Wire v1 — matches PIXEL firmware 0.6.5.5. No mesh secrets or firmware-specific IDs.
+const SERVICE="a7e10000-7c9d-46c8-b330-6a85734b5000";
+const UUID={command:"a7e10001-7c9d-46c8-b330-6a85734b5000",receipt:"a7e10002-7c9d-46c8-b330-6a85734b5000",info:"a7e10003-7c9d-46c8-b330-6a85734b5000"};
+const actions=[["👋","Привет"],["☕","Кофе"],["💧","Вода"],["🤸","Разминка"],["♫","Танец"],["🎧","Музыка"],["💭","Думать"],["🎉","Праздник"],["🌙","Отдых"],["⭐","Поддержка"]];
+const moods=["Обычное","Радость","Злость","Грусть","Удивление","Сон","Растерянность","Подмигнуть","Восторг","Скука","Скепсис","Страх"];
+const $=id=>document.getElementById(id);
+const encoder=new TextEncoder();
+const cap={RGB:1,COLLECTIVE:16};
+const TTL=30;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let session=null,choosing=false,group=false,groupUntil=0,groupKnown=0,logLines=[];
+let available=!!(navigator.bluetooth && typeof navigator.bluetooth.requestDevice==="function" && window.isSecureContext);
+function byte(n,min,max){return Number.isInteger(n)&&n>=min&&n<=max}
+function textBytes(s){
+ if(!s||/[\u0000-\u001f\u007f-\u009f]/u.test(s)||/[\uD800-\uDFFF]/u.test(s))throw Error("Непустой текст без управляющих символов.");
+ const b=encoder.encode(s);if(b.length>96)throw Error("Текст больше 96 байт.");return b;
+}
+function encodeCommand(op,id,ttl,duration,payload=[]){
+ if(!byte(id,1,0xffffffff)||!byte(ttl,1,60)||!byte(duration,0,60)||!Array.from(payload).every(n=>byte(n,0,255)))throw Error("Неверные параметры команды");
+ let valid=false,p=Array.from(payload);
+ switch(op){case 1:case 6:valid=!p.length&&!duration;break;case 2:case 7:valid=p.length===1&&byte(p[0],1,10)&&!duration;break;case 3:valid=p.length===1&&byte(p[0],0,11)&&byte(duration,1,30);break;case 4:try{valid=(duration===0||byte(duration,10,60))&&textBytes(new TextDecoder("utf-8",{fatal:true,ignoreBOM:true}).decode(Uint8Array.from(p))).length===p.length}catch{}break;case 5:valid=p.length===3&&p.every(n=>byte(n,0,32))&&byte(duration,1,5);break;}
+ if(!valid)throw Error("Неверная команда для протокола v1");
+ const b=new Uint8Array(9+p.length);b.set([1,op]);new DataView(b.buffer).setUint32(2,id,true);b.set([ttl,duration,p.length],6);b.set(p,9);return b;
+}
+function view(v,n){const d=v instanceof DataView?v:new DataView(v.buffer||v,v.byteOffset||0,v.byteLength);if(d.byteLength<n||d.getUint8(0)!==1)throw Error("Несовместимый BLE-протокол.");return d}
+const hex=b=>Array.from(b,n=>n.toString(16).padStart(2,"0")).join("").toUpperCase();
+function decodeInfo(v){let d=view(v,16),u=i=>d.getUint8(i);return{version:[u(1),u(2),u(3),u(4)].join("."),mac:Array.from({length:6},(_,i)=>u(i+5).toString(16).padStart(2,"0")).join(":").toUpperCase(),total:u(11),direct:u(12),caps:u(13),language:u(14),thermal:u(15)}}
+function decodeReceipt(v){let d=view(v,12),u=i=>d.getUint8(i);return{status:u(1),op:u(2),id:d.getUint32(3,true),detail:u(7),total:u(8),direct:u(9),caps:u(10)}}
+function status(t,kind="idle"){$("connectionStatus").dataset.kind=kind;$("connectionText").textContent=t}
+function notice(t,kind="idle"){$("notice").dataset.kind=kind;$("notice").textContent=t}
+function log(t){logLines.unshift(new Date().toLocaleTimeString()+"  "+t);if(logLines.length>60)logLines.pop();$("log").textContent=logLines.join("\n")}
+function assertCurrent(s){if(session!==s||s.closed)throw Error("Соединение завершено")}
+function deadline(p,ms,label){let timer;return Promise.race([Promise.resolve(p),new Promise((_,reject)=>timer=setTimeout(()=>reject(Error(label)),ms))]).finally(()=>clearTimeout(timer))}
+function isReady(){return !!(session?.ready&&!session.closed&&session.device.gatt.connected)}
+function isFree(){return isReady()&&!session.pending&&!session.refreshing}
+function renderInfo(){const i=session?.info;$("firmware").textContent=i?i.version:"—";$("peers").textContent=i?i.total+" / "+i.direct:"—";$("language").textContent=i?(["EN","RU","ES","KK"][i.language]||"?"):"—";$("thermal").textContent=i?(["Норма","Тепло","Горячо"][i.thermal]||"?"):"—";$("rgbSupport").textContent=i?(i.caps&cap.RGB?"RGB доступен":"На этой плате RGB нет"):"Только устройства с RGB"}
+function updateGroup(){let seconds=Math.max(0,Math.ceil((groupUntil-Date.now())/1000));$("groupBanner").hidden=!seconds;$("groupBanner").textContent=seconds?"Общее действие запланировано · ≈ "+seconds+" с · известных соседей: "+groupKnown+" (доставка не подтверждена)":"";if(!seconds&&groupUntil){groupUntil=0;renderControls()}}
+function renderControls(){
+ const ready=isReady(),free=isFree(),i=session?.info;
+ $("connect").disabled=!available||choosing||!!session;$("connectAll").disabled=$("connect").disabled;$("disconnect").hidden=!session;
+ $("groupMode").disabled=!ready||!(i.caps&cap.COLLECTIVE);if($("groupMode").disabled)group=false;
+ $("localMode").setAttribute("aria-pressed",String(!group));$("groupMode").setAttribute("aria-pressed",String(group));
+ $("actionHint").textContent=group?"Одно устройство передаст событие по сети. Старт примерно через 20 с; доставку каждому участнику подтвердить нельзя.":"Действие выполняется только на подключённом PIXEL.";
+ document.querySelectorAll("[data-send]").forEach(b=>b.disabled=!free);
+ if(group&&groupUntil>Date.now())document.querySelectorAll("#actions button").forEach(b=>b.disabled=true);
+ $("sendRGB").disabled=!free||!(i.caps&cap.RGB)||i.thermal===2;
+ try{textBytes($("message").value)}catch{$("sendText").disabled=true}
+}
+function reset(s,reason,kind="idle"){
+ if(!s||session!==s)return;
+ s.closed=true;s.ready=false;session=null;group=false;
+ const hadPending=!!s.pending&&!s.pending.result;s.pending=null;
+ if(s.receipt&&s.onReceipt)s.receipt.removeEventListener("characteristicvaluechanged",s.onReceipt);
+ s.device.removeEventListener("gattserverdisconnected",s.onDisconnect);
+ try{if(s.device.gatt.connected)s.device.gatt.disconnect()}catch{}
+ $("deviceName").textContent="—";status("Не подключён",kind);$("connectionHint").textContent="Выбери PIXEL в списке Bluetooth. При запросе введи PIN с OLED.";
+ notice(reason+(hadPending?" Результат последней команды неизвестен; повтор автоматически не выполняется.":""),kind);log(reason);renderInfo();renderControls();
+}
+function updateData(s,i){
+ assertCurrent(s);s.info=i;renderInfo();renderControls();
+}
+async function openConnection(all=false){
+ if(!available||choosing||session)return;
+ choosing=true;renderControls();status("Поиск PIXEL","busy");notice("Выбери устройство в системном списке Bluetooth.","busy");
+ let s;
+ try{
+  // Must be called directly from a real click (transient user activation).
+  const device=await navigator.bluetooth.requestDevice(all?{acceptAllDevices:true,optionalServices:[SERVICE]}:{filters:[{namePrefix:"PX"},{services:[SERVICE]}],optionalServices:[SERVICE]});
+  s={device,ready:false,closed:false,info:null,nextId:1,pending:null,refreshing:false,notifying:false};
+  session=s;choosing=false;s.onDisconnect=()=>reset(s,"Bluetooth-соединение завершено");device.addEventListener("gattserverdisconnected",s.onDisconnect);
+  $("deviceName").textContent=device.name||"PIXEL";status("Подключение","busy");$("connectionHint").textContent="При запросе pairing введи PIN из нижней строки OLED.";renderControls();
+  const connecting=device.gatt.connect();
+  connecting.then(()=>{if(s.closed&&session?.device!==device&&device.gatt.connected)try{device.gatt.disconnect()}catch{}},()=>{});
+  let server=await deadline(connecting,45000,"Время подключения истекло");
+  assertCurrent(s);
+  const service=await deadline(server.getPrimaryService(SERVICE),12000,"Сервис PIXEL не найден");assertCurrent(s);
+  s.command=await service.getCharacteristic(UUID.command);assertCurrent(s);
+  s.receipt=await service.getCharacteristic(UUID.receipt);assertCurrent(s);
+  s.infoChar=await service.getCharacteristic(UUID.info);assertCurrent(s);
+  status("Сопряжение / чтение","busy");notice("Если появится запрос Bluetooth, введи PIN с дисплея PIXEL.","busy");
+  const info=decodeInfo(await deadline(s.infoChar.readValue(),45000,"Не удалось прочитать Info. Проверь PIN и доступ Bluetooth"));assertCurrent(s);
+  s.onReceipt=e=>{if(session===s&&!s.closed)try{handleReceipt(s,decodeReceipt(e.target.value))}catch(error){log(error.message)}};
+  s.receipt.addEventListener("characteristicvaluechanged",s.onReceipt);
+  try{await deadline(s.receipt.startNotifications(),10000,"Подписка на уведомления не отвечает");assertCurrent(s);s.notifying=true}catch(error){assertCurrent(s);log("Notify недоступен, чтение Receipt: "+error.message)}
+  // Verify Receipt permissions too, even if the browser failed to subscribe.
+  await deadline(s.receipt.readValue(),12000,"Не удалось прочитать Receipt");assertCurrent(s);
+  s.ready=true;updateData(s,info);status("Подключён","ok");
+  $("deviceName").textContent=device.name||"PX"+info.mac.replaceAll(":","").slice(-6);
+  $("connectionHint").textContent="Команды идут через это устройство.";
+  notice("PIXEL готов. Выбери действие или эмоцию.","ok");log("Connected "+info.version+" "+info.mac+(s.notifying?" · notify":" · polling"));
+ }catch(error){
+  if(s){if(session===s)reset(s,"Не удалось подключиться: "+(error.message||error.name),"error");else if(s.device.gatt.connected&&session?.device!==s.device)try{s.device.gatt.disconnect()}catch{}}
+  else {status("Не подключён");notice(error.name==="NotFoundError"?"Устройство не выбрано. Если PIXEL не виден, попробуй расширенный выбор.":"Bluetooth: "+(error.message||error.name),"error");log(error.name+": "+error.message)}
+ }finally{choosing=false;renderControls()}
+}
+const resultText={3:"Срок ожидания истёк.",4:"Устройство отклонило параметры команды.",5:"PIXEL занят. Попробуй после завершения текущего действия.",6:"Эта функция не поддерживается прошивкой.",7:"Конфликт ID команды. Переподключись.",8:"Устаревший ID команды. Переподключись.",9:"Функция сейчас недоступна (возможно, высокая температура)."};
+function handleReceipt(s,r){
+ if(session!==s||!s.ready)return;
+ Object.assign(s.info,{total:r.total,direct:r.direct,caps:r.caps});renderInfo();renderControls();
+ const p=s.pending;
+ if(!p||r.id!==p.id||r.op!==p.op||r.status===0||p.result)return;
+ if(p.lastStatus!==r.status){log("RX #"+r.id+" status="+r.status+" detail="+r.detail);p.lastStatus=r.status}
+ if(r.status===1){notice(p.label+" · в очереди PIXEL…","busy");return}
+ p.result=r;
+ if(r.status===2){
+  if(p.op===7){groupUntil=Date.now()+20000;groupKnown=r.detail;updateGroup();notice(p.label+" · запланировано. Известных соседей: "+r.detail+". Это не подтверждение доставки.","ok")}
+  else notice(p.label+" · "+(p.op===1?"связь подтверждена.":"принято движком PIXEL."),"ok");
+ }else notice(p.label+" · "+(resultText[r.status]||"Неизвестный статус: "+r.status),"error");
+}
+async function send(op,duration,payload,label){
+ if(!isFree())return;
+ const s=session;if(op===7&&(!(s.info.caps&cap.COLLECTIVE)||groupUntil>Date.now()))return;
+ if(op===5&&(!(s.info.caps&cap.RGB)||s.info.thermal===2))return;
+ if(s.nextId>0xffffffff){notice("Лимит ID соединения; переподключись.","error");return}
+ let bytes;try{bytes=encodeCommand(op,s.nextId,TTL,duration,payload)}catch(e){notice(e.message,"error");return}
+ const p={id:s.nextId++,op,label,lastStatus:null,result:null};s.pending=p;renderControls();
+ notice(label+" · отправка…","busy");log("TX #"+p.id+" "+hex(bytes));
+ try{
+  const c=s.command;
+  const write=typeof c.writeValueWithResponse==="function"?c.writeValueWithResponse(bytes):typeof c.writeValue==="function"?c.writeValue(bytes):Promise.reject(Error("Браузер не поддерживает BLE write"));
+  await deadline(write,10000,"Время записи BLE истекло");assertCurrent(s);
+  const end=Date.now()+(TTL+7)*1000;
+  // Poll even with notifications, so lost notify cannot leave the UI waiting forever.
+  while(!p.result&&Date.now()<end){
+   await sleep(s.notifying?1400:800);assertCurrent(s);if(p.result)break;
+   try{const v=await deadline(s.receipt.readValue(),5000,"Не удалось прочитать ответ");assertCurrent(s);handleReceipt(s,decodeReceipt(v))}
+   catch(error){assertCurrent(s);log("Receipt read: "+error.message);if(error.message==="Не удалось прочитать ответ")throw error}
+  }
+  if(!p.result)notice(label+" · подтверждение не получено. Результат неизвестен; не повторяем автоматически.","error");
+ }catch(error){
+  if(session===s&&!p.result){notice(label+" · "+error.message+". Результат неизвестен; повтор не выполняется.","error");log("TX error "+error.message);if(/истекло|Не удалось прочитать ответ/.test(error.message)){reset(s,"Соединение закрыто после тайм-аута","error");return}}
+ }finally{if(session===s&&s.pending===p){s.pending=null;renderControls()}}
+}
+async function refresh(){
+ if(!isFree())return;const s=session;s.refreshing=true;renderControls();
+ try{updateData(s,decodeInfo(await deadline(s.infoChar.readValue(),10000,"Время чтения Info истекло")));notice("Данные PIXEL обновлены.","ok")}
+ catch(e){if(session===s){notice("Info: "+e.message,"error");if(/истекло/.test(e.message))reset(s,"Соединение закрыто после тайм-аута","error")}}
+ finally{if(session===s){s.refreshing=false;renderControls()}}
+}
+function drawFace(canvas,mood=0,logo=false){
+ const c=canvas.getContext("2d"),w=canvas.width,h=canvas.height; c.clearRect(0,0,w,h);
+ c.save();c.scale(w/128,h/64);c.fillStyle=logo?"#172108":"#81d8f3";
+ const rect=(x,y,a,b)=>c.fillRect(x,y,a,b);
+ if(mood===2||mood===10){rect(35,22,17,20);rect(76,22,17,20);rect(32,19,22,4);rect(74,19,22,4)}
+ else if(mood===5||mood===7){rect(35,31,19,4);rect(76,mood===7?23:31,17,mood===7?17:4)}
+ else if(mood===1||mood===8){rect(31,27,5,11);rect(36,22,14,5);rect(50,27,5,11);rect(73,27,5,11);rect(78,22,14,5);rect(92,27,5,11)}
+ else {rect(35,21,17,23);rect(76,21,17,23);if([4,11].includes(mood)){c.clearRect(40,26,7,13);c.clearRect(81,26,7,13)}}
+ if([1,8].includes(mood)){rect(53,45,4,5);rect(71,45,4,5);rect(57,50,14,4)}
+ else if(mood===3){rect(57,46,14,3);rect(53,49,4,4);rect(71,49,4,4)}
+ else if([4,11].includes(mood)){rect(59,45,10,9)}
+ else {rect(56,49,16,3)}
+ if(!logo&&canvas.id==="face"){c.fillStyle="#f4cc54";rect(5,5,4,4);rect(12,5,4,4);rect(19,5,4,4);c.font="7px monospace";c.fillText("PIX",102,10)}
+ c.restore();
+}
+actions.forEach(([symbol,label],i)=>{const b=document.createElement("button");b.className="action";b.dataset.send="";b.disabled=true;const icon=document.createElement("span");icon.textContent=symbol;icon.setAttribute("aria-hidden","true");const t=document.createElement("span");t.textContent=label;b.append(icon,t);b.addEventListener("click",()=>send(group?7:2,0,[i+1],(group?"Вся сеть: ":"")+label));$("actions").append(b)});
+moods.forEach((label,i)=>{const b=document.createElement("button");b.className="action";b.dataset.send="";b.disabled=true;const face=document.createElement("canvas");face.width=128;face.height=64;face.setAttribute("aria-hidden","true");drawFace(face,i);const t=document.createElement("span");t.textContent=label;b.append(face,t);b.addEventListener("click",()=>send(3,Number($("moodDuration").value),[i],label));$("moods").append(b)});
+drawFace($("face"));drawFace($("logo"),1,true);
+$("connect").addEventListener("click",()=>openConnection());$("connectAll").addEventListener("click",()=>openConnection(true));$("disconnect").addEventListener("click",()=>reset(session,"Отключено пользователем."));
+$("localMode").addEventListener("click",()=>{group=false;renderControls()});$("groupMode").addEventListener("click",()=>{if(isReady()&&(session.info.caps&cap.COLLECTIVE)){group=true;renderControls()}});
+function selectTab(tab){document.querySelectorAll("[data-tab]").forEach(b=>{const on=b.dataset.tab===tab;b.setAttribute("aria-selected",String(on));b.tabIndex=on?0:-1;$("panel-"+b.dataset.tab).hidden=!on})}
+document.querySelectorAll("[data-tab]").forEach((b,i,all)=>{b.addEventListener("click",()=>selectTab(b.dataset.tab));b.addEventListener("keydown",e=>{if(["ArrowLeft","ArrowRight","Home","End"].includes(e.key)){e.preventDefault();const j=e.key==="Home"?0:e.key==="End"?all.length-1:(i+(e.key==="ArrowLeft"?-1:1)+all.length)%all.length;selectTab(all[j].dataset.tab);all[j].focus()}})});selectTab("actions");
+for(const [input,output] of [["moodDuration","moodSeconds"],["rgbDuration","rgbSeconds"]])$(input).addEventListener("input",()=>$(output).textContent=$(input).value+" с");
+$("message").addEventListener("input",()=>{const n=encoder.encode($("message").value).length;let invalid=false;try{textBytes($("message").value)}catch{invalid=n>0}$("byteCount").textContent=n+" / 96 байт";$("byteCount").classList.toggle("bad",invalid);renderControls()});
+function rgb(){const h=$("rgbColor").value;return[1,3,5].map(i=>Math.round(parseInt(h.slice(i,i+2),16)*32/255))}
+$("rgbColor").addEventListener("input",()=>$("rgbValue").textContent=rgb().join(", "));$("rgbValue").textContent=rgb().join(", ");
+$("sendText").addEventListener("click",()=>{try{send(4,Number($("textDuration").value),textBytes($("message").value),"Текст")}catch(e){notice(e.message,"error")}});
+$("sendRGB").addEventListener("click",()=>send(5,Number($("rgbDuration").value),rgb(),"RGB"));
+$("ping").addEventListener("click",()=>send(1,0,[],"Ping"));$("clear").addEventListener("click",()=>send(6,0,[],"Сброс текста / эмоции"));$("info").addEventListener("click",refresh);
+setInterval(updateGroup,300);
+if(!available){status("BLE недоступен","error");notice(!window.isSecureContext?"Для Bluetooth открой страницу через HTTPS или localhost.":"Этот браузер не предоставляет Web Bluetooth. Android/ПК: Chrome. iPhone: Bluefy.","error")}
+renderControls();
+</script>
+</body>
+</html>
