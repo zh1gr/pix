@@ -1,4 +1,7 @@
 <!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-only
+Copyright (c) 2026 zh1gr (PIXEL project). See LICENSE and README.md for Section 7 attribution.
+Original project: https://github.com/zh1gr/pix -->
 <html lang="ru">
 <head>
 <meta charset="utf-8">
@@ -14,11 +17,12 @@
 .tabs{display:flex;gap:5px;padding:4px;background:#171c19;border:1px solid var(--line);border-radius:13px;margin-bottom:12px}.tabs button{flex:1;background:transparent;border:0;color:var(--muted);padding:10px 8px;min-height:40px;font-size:14px}.tabs button[aria-selected=true]{background:#303c2c;color:var(--green)}.panel{padding:18px;background:var(--panel);border:1px solid var(--line);border-radius:16px}.panel[hidden], [hidden]{display:none!important}.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:13px}.section-head h2{font-size:16px;margin:0}.seg{display:flex;border:1px solid var(--line);border-radius:11px;padding:3px;gap:3px;background:#111613}.seg button{padding:7px 10px;min-height:34px;flex:1;border:0;background:transparent;font-size:12px;color:var(--muted)}.seg button[aria-pressed=true]{background:#3b472e;color:var(--green)}.actions{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.action{height:86px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px 3px;background:#212924;min-width:0;font-size:12px;font-weight:600;overflow-wrap:anywhere}.action span:first-child{font-size:25px;line-height:1.1}.action canvas{width:39px;height:25px;image-rendering:pixelated}.hint{font-size:12px;color:var(--muted);line-height:1.5;margin:12px 0 0}.tools-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.tools-row button{flex:1;font-size:13px;padding:10px}.field{display:flex;flex-direction:column;gap:7px;margin-top:14px}.field label{font-size:13px;color:var(--muted)}textarea,select,input[type=number]{background:#111714;color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:11px;width:100%}textarea{min-height:95px;resize:vertical;line-height:1.5}input[type=range]{width:100%;accent-color:var(--green)}.range{display:grid;grid-template-columns:1fr 55px;gap:12px;align-items:center}.range output{text-align:right;color:var(--green);font:14px ui-monospace,monospace}.counter{display:flex;justify-content:space-between;gap:12px;font-size:12px;color:var(--muted)}.counter .bad{color:var(--red)}.full{width:100%;margin-top:12px}.colors{display:flex;align-items:center;gap:12px}.colors input{width:55px;height:42px;border:0;border-radius:8px;padding:3px;background:#111714}.colors output{color:var(--muted);font:13px ui-monospace,monospace}.bottom{margin-top:16px;color:var(--muted);font-size:12px;line-height:1.6}.bottom details{border-top:1px solid var(--line);padding:13px 0}.bottom summary{cursor:pointer;font-weight:600;color:var(--fg)}.bottom button{font-size:12px;margin:8px 0}.bottom p{margin:8px 0}.log{font:11px ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:180px;overflow:auto;margin:10px 0 0;color:var(--muted)}.group-banner{padding:10px 12px;margin:0 0 12px;border:1px solid #52633c;border-radius:10px;background:#263221;color:var(--green);font-size:13px}.rowline{display:flex;justify-content:space-between;gap:10px;align-items:center}.rowline>button{flex-shrink:0}
 @media(max-width:570px){.shell{padding:17px 12px 28px}.hero{grid-template-columns:1fr 1.15fr}.display{min-height:155px;padding:10px}.connection{padding:13px;gap:9px}#deviceName{font-size:17px}.connect-row button{padding:9px;font-size:13px}.facts{gap:5px}.fact{padding:8px 7px}.fact b{font-size:15px}.fact span{font-size:10px}.panel{padding:12px}.actions{grid-template-columns:repeat(3,minmax(0,1fr))}.action{height:74px}.section-head{flex-wrap:wrap}.seg{flex:1}.oled{padding:4px}.display .muted{font-size:10px}}
 @media(max-width:340px){.hero{grid-template-columns:1fr}.display{border-right:0;border-bottom:1px solid var(--line)}.facts{grid-template-columns:repeat(2,1fr)}}
+.bottom a{color:var(--green)}
 </style>
 </head>
 <body>
 <main class="shell">
-<header><div class="brand"><div class="brand-icon"><canvas id="logo" width="24" height="24" aria-hidden="true"></canvas></div><div><h1>PIX</h1><small>PIXEL controller</small></div></div><span class="version">WEB / 0.1.3</span></header>
+<header><div class="brand"><div class="brand-icon"><canvas id="logo" width="24" height="24" aria-hidden="true"></canvas></div><div><h1>PIX</h1><small>PIXEL controller</small></div></div><span class="version">WEB / 0.1.4</span></header>
 <section class="hero" aria-label="Подключение к PIXEL">
 <div class="display"><div class="oled"><canvas id="face" width="128" height="64" aria-label="Иллюстрация PIXEL"></canvas></div><span class="muted">PIXEL · иллюстрация</span></div>
 <div class="connection"><div class="status" id="connectionStatus" data-kind="idle"><span class="dot"></span><span id="connectionText">Запуск JavaScript…</span></div><h2 id="deviceName">—</h2><div class="connect-row"><button class="primary" id="connect">Подключить</button><button class="ghost" id="disconnect" hidden>Отключить</button></div><p id="connectionHint">Выбери PIXEL в списке Bluetooth. При запросе введи PIN с OLED.</p></div>
@@ -49,6 +53,7 @@
 <details><summary>Как подключиться</summary><p>Android / ПК: Chrome или совместимый браузер с Web Bluetooth. iPhone: открой HTTPS-страницу в Bluefy (Safari сам не поддерживает Web Bluetooth). На некоторых устройствах нужно разрешить Bluetooth в настройках системы.</p><p>Отсоедини nRF Connect или другой BLE-клиент перед подключением. PIN показывается на дисплее PIXEL при сопряжении. После отключения повторный запрос PIN возможен.</p><p>Дополнительные способы поиска находятся в блоке диагностики.</p></details>
 <details><summary>Журнал соединения</summary><div class="log" id="log">Пока нет событий.</div></details>
 <p>Команды передаются напрямую по Bluetooth. Без сервера и отправки данных в интернет.</p>
+<p><a href="https://github.com/zh1gr/pix">PIXEL — zh1gr</a> · <a href="LICENSE">GNU GPL v3</a> · Без гарантий.</p>
 </div>
 </main>
 <script>
@@ -85,7 +90,7 @@ const actions=[["👋","Привет"],["☕","Кофе"],["💧","Вода"],["
 const moods=["Обычное","Радость","Злость","Грусть","Удивление","Сон","Растерянность","Подмигнуть","Восторг","Скука","Скепсис","Страх"];
 const $=id=>document.getElementById(id);
 const encoder=new TextEncoder();
-const cap={RGB:1,COLLECTIVE:16,HOLIDAY:32,GROUP_TEXT:64};
+const cap={RGB:1,COLLECTIVE:16,HOLIDAY:32,GROUP_TEXT:64,FAST_GROUP:128};
 const TTL=30;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let session=null,choosing=false,group=false,textGroup=false,groupUntil=0,groupKnown=0,logLines=[];
@@ -127,6 +132,7 @@ function deadline(p,ms,label){let timer;return Promise.race([Promise.resolve(p),
 function isReady(){return !!(session?.ready&&!session.closed&&session.device.gatt.connected)}
 function isFree(){return isReady()&&!session.pending&&!session.refreshing}
 function renderInfo(){const i=session?.info;$("firmware").textContent=i?i.version:"—";$("peers").textContent=i?i.total+" / "+i.direct:"—";$("language").textContent=i?(["EN","RU","ES","KK"][i.language]||"?"):"—";$("thermal").textContent=i?(["Норма","Тепло","Горячо"][i.thermal]||"?"):"—";$("rgbSupport").textContent=i?(i.caps&cap.RGB?"RGB доступен":"На этой плате RGB нет"):"Только устройства с RGB"}
+function textLeadMs(length,caps){return caps&cap.FAST_GROUP?20000+Math.max(0,Math.ceil((length+1)/4)-8)*1000:45000}
 function updateGroup(){let seconds=Math.max(0,Math.ceil((groupUntil-Date.now())/1000));$("groupBanner").hidden=!seconds;$("groupBanner").textContent=seconds?"Общее событие запланировано · ≈ "+seconds+" с · известных соседей: "+groupKnown+" (доставка не подтверждена)":"";if(!seconds&&groupUntil){groupUntil=0;renderControls()}}
 function renderControls(){
  const ready=isReady(),free=isFree(),i=session?.info;
@@ -140,12 +146,13 @@ function renderControls(){
  $("groupTextMode").disabled=!ready||!(i.caps&cap.GROUP_TEXT);if($("groupTextMode").disabled)textGroup=false;
  $("localTextMode").setAttribute("aria-pressed",String(!textGroup));$("groupTextMode").setAttribute("aria-pressed",String(textGroup));
  $("sendText").textContent=textGroup?"Показать всей сети":"Показать текст";
- $("textHint").textContent=textGroup?"До 48 байт UTF-8. Передача по сети, старт примерно через 45 с. Неполный текст не показывается; доставка не подтверждается.":"Переносы строк не поддерживаются. Emoji могут не отображаться. Если длинный текст не отправляется, сократи его: соединение может ограничивать размер BLE-пакета.";
+ $("textHint").textContent=textGroup?"До 48 байт UTF-8. Неполный текст не показывается; доставка не подтверждается.":"Переносы строк не поддерживаются. Emoji могут не отображаться. Если длинный текст не отправляется, сократи его: соединение может ограничивать размер BLE-пакета.";
  const max=textGroup?48:96,n=encoder.encode($("message").value).length;
  $("byteCount").textContent=n+" / "+max+" байт";
  let invalid=false;try{textBytes($("message").value,max)}catch{invalid=true}
  $("byteCount").classList.toggle("bad",invalid&&n>0);
  if(invalid||(textGroup&&groupUntil>Date.now()))$("sendText").disabled=true;
+ if(textGroup){const lead=textLeadMs(Math.min(48,n||1),i.caps)/1000;$("textHint").textContent="До 48 байт UTF-8. Старт примерно через "+lead+" с. Неполный текст не показывается; доставка не подтверждается."}
  const hasRGB=!!(ready&&i&&(i.caps&cap.RGB));
  $("tab-rgb").hidden=!hasRGB;
  if(!hasRGB&&$("tab-rgb").getAttribute("aria-selected")==="true")selectTab("actions");
@@ -225,7 +232,7 @@ function handleReceipt(s,r){
  if(r.status===1){notice(p.label+" · в очереди PIXEL…","busy");return}
  p.result=r;
  if(r.status===2){
-  if(p.op===7||p.op===8){groupUntil=Date.now()+(p.op===8?45000:20000);groupKnown=r.detail;updateGroup();notice(p.label+" · запланировано. Известных соседей: "+r.detail+". Это не подтверждение доставки.","ok")}
+  if(p.op===7||p.op===8){groupUntil=Date.now()+p.groupLead;groupKnown=r.detail;updateGroup();notice(p.label+" · запланировано. Известных соседей: "+r.detail+". Это не подтверждение доставки.","ok")}
   else notice(p.label+" · "+(p.op===1?"связь подтверждена.":"принято движком PIXEL."),"ok");
  }else notice(p.label+" · "+(resultText[r.status]||"Неизвестный статус: "+r.status),"error");
 }
@@ -237,7 +244,7 @@ async function send(op,duration,payload,label){
  if(op===5&&(!(s.info.caps&cap.RGB)||s.info.thermal===2))return;
  if(s.nextId>0xffffffff){notice("Лимит ID соединения; переподключись.","error");return}
  let bytes;try{bytes=encodeCommand(op,s.nextId,TTL,duration,payload)}catch(e){notice(e.message,"error");return}
- const p={id:s.nextId++,op,label,lastStatus:null,result:null};s.pending=p;renderControls();
+ const p={id:s.nextId++,op,label,groupLead:op===8?textLeadMs(payload.length,s.info.caps):20000,lastStatus:null,result:null};s.pending=p;renderControls();
  notice(label+" · отправка…","busy");log("TX #"+p.id+" "+hex(bytes));
  try{
   const c=s.command;
@@ -300,7 +307,7 @@ window.__pixBoot.ready=true;
 status(initialBluetooth?"Не подключён":"Проверка BLE");
 notice(initialBluetooth?"Подключи устройство, чтобы отправлять команды.":"Web Bluetooth пока не обнаружен. Нажми «Подключить» для повторной проверки.",initialBluetooth?"idle":"busy");
 if(!initialBluetooth)showDiagnostic();
-log("PIX Web 0.1.3: "+$("diagState").textContent);
+log("PIX Web 0.1.4: "+$("diagState").textContent);
 renderControls();
 let probes=0;
 const probeTimer=setInterval(()=>{
