@@ -1,4 +1,4 @@
-# PIX Web v0.1.8
+# PIX Web v0.1.9
 
 A lightweight, static Web Bluetooth controller for the [PIXEL](https://github.com/zh1gr/pix) ESP32 companion devices. No backend, build step, framework or cloud data storage is required.
 
@@ -6,16 +6,16 @@ Live controller: https://zh1gr.github.io/pix/
 
 ## Getting started
 
-1. Flash a PIXEL with compatible firmware (v0.6.7.2 recommended).
+1. Flash a PIXEL with compatible firmware (v0.6.7.3 recommended).
 2. Open the controller on an HTTPS page. On desktop/Android, use a Web Bluetooth-compatible browser; on iPhone, use Bluefy (the tested route for this project).
-3. Select a PIXEL, pair using the PIN shown on its OLED and wait for connection.
+3. Select a PIXEL, pair using the six-digit PIN shown on its OLED (enter all digits without a space) and wait for connection.
 4. Choose a local action, face expression, custom text or a group event. RGB controls are displayed only on a board reporting RGB capability.
 
 ## Persistent device profile
 
 With firmware v0.6.7.0+, connect and open **Профиль**. Read the device's current values; enter a display name (up to 32 Unicode code points / 64 UTF-8 bytes; blank restores ID), EN/RU/ES/KK language, six character sliders or MAC-derived traits, and an automatic or fixed background mood. Eight presets are included. Save the complete profile, then the controller reads it back. Settings survive power loss via the separate NVS profile record. Restore defaults without deleting social memory.
 
-The Bluetooth scan name and network address remain stable; peers still show codes. Temporary local/group emotions remain independent. The profile tab is hidden on older firmware; failed reads do not disable the other controls.
+The Bluetooth scan name and network address remain stable. The controller always shows the stable six-character ID separately from the name. Firmware v0.6.7.3+ periodically broadcasts the display name as optional public PN metadata; updated neighbors show it during dialogue after receiving the complete name, older units show the code. The OLED shows the ID periodically even when renamed. Names arrive opportunistically, not as a guaranteed instant update. Temporary local/group emotions remain independent. The profile tab is hidden on older firmware; failed reads do not disable the other controls.
 
 ## Custom drawings
 
@@ -27,7 +27,7 @@ Copy **index.html**, **README.md** and **LICENSE** to the root of the GitHub rep
 
 ## Group behavior
 
-On v0.6.6.0+, the default confirmed mode supports group actions, group text and all 12 existing moods. PREPARE collects READY from the neighbors known at request time; a missing READY cancels the event. COMMIT is followed by ACK from recipients. ACK confirms acceptance of the commit, not physical display; partitions and packet loss can still cause partial execution. The status bar reports the phase and counts. With v0.6.7.2, the maximum preparation + commit budget for up to four neighbors is 28 s for action/mood and 32–41 s for text; more neighbors increase the budget. The start is scheduled earlier when every READY arrives. During PREPARE, the status shows time until cancellation (not time until launch); during COMMIT, time until launch. Missing READY count is logged. Earlier firmware retains the 20 s / 24–33 s budget and its previous countdown semantics. The compatible (unconfirmed) mode remains available for mixed firmware for action and text. Group custom drawing is planned, not implemented.
+On v0.6.6.0+, the default confirmed mode supports group actions, group text and all 12 existing moods. PREPARE collects READY from the neighbors known at request time; a missing READY cancels the event. COMMIT is followed by ACK from recipients. ACK confirms acceptance of the commit, not physical display; partitions and packet loss can still cause partial execution. The status bar reports the phase and counts. With v0.6.7.2+, the maximum preparation + commit budget for up to four neighbors is 28 s for action/mood and 32–41 s for text; more neighbors increase the budget. The start is scheduled earlier when every READY arrives. During PREPARE, the status shows time until cancellation (not time until launch); during COMMIT, time until launch. Missing READY count is logged. Earlier firmware retains the 20 s / 24–33 s budget and its previous countdown semantics. The compatible (unconfirmed) mode remains available for mixed firmware for action and text. Group custom drawing is planned, not implemented.
 
 ### Legacy group mode
 
