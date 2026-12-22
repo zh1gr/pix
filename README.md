@@ -1,4 +1,4 @@
-# PIX Web v0.2.1
+# PIX Web v0.2.2
 
 A lightweight, static Web Bluetooth controller for the [PIXEL](https://github.com/zh1gr/pix) ESP32 companion devices. No backend, build step, framework or cloud data storage is required.
 
@@ -31,7 +31,13 @@ The first upgrade from v0.6.7.4 requires one **USB** installation with the new f
 4. The device receives chunks over BLE, verifies the complete image before separately activating it and restarts. Keep the page foregrounded until completion; no server or Android Studio is needed. Reconnect and verify the exact version. Cancellation or disconnect before activation keeps the working app active. A timeout after activation means result unknown until reconnect.
 5. Manual rollback is available only when the device knows a previous activated image is preserved; a new download revokes that previous-slot record before writing. Automatic bootloader rollback is conditional on the ESP-IDF/Arduino bootloader configuration and has not been hardware-tested.
 
-The OTA service uses characteristics 0006/0007 and Info byte 32 = 1. Old firmware keeps working, without the OTA tab. Device-level validation does not rely solely on the browser. Actual throughput and Bluefy transfer reliability remain to be measured. The Web mock tests validate protocol and simulated transfer, not real Bluetooth.
+The OTA service uses characteristics 0006/0007 and Info byte 32 = 1. Old firmware keeps working, without the OTA tab. Device-level validation does not rely solely on the browser. The first OTA and GitHub Actions build were confirmed by the user; interruption, rollback and Bluefy OTA throughput still require hardware confirmation. New RC builds target C3 only, both OLED panels. The Web mock tests validate protocol and simulated transfer, not real Bluetooth.
+
+## Diagnostics (v0.9.0.0+)
+
+Connect a C3, open **Диагностика**, and select **Прочитать**. The read-only report includes firmware/network versions, boot ID, uptime, reset reason, free/minimum heap, measured chip temperature/peak, direct and total neighbors, radio/dialogue counters, social memory save status and hashes. Select **Запомнить замер** to store a baseline locally by stable device MAC, then read again after one hour, 24 hours or a restart. It compares the last successfully saved NVS checksum from the baseline to the checksum of the record loaded at boot. A different checksum can indicate a more recent save, not necessarily data loss. A repeating boot ID and increasing uptime indicate no detectable reboot; not proof of zero brief freezes. Chip temperature is not case temperature. No data is uploaded to a server. Local storage may be unavailable in some browsers; in that case the baseline lasts until the page closes. The legacy connection troubleshooting panel remains independent.
+
+Authenticated read characteristic 0008 (80 bytes, schema 1); Info byte 33 = 1 (34-byte Info). Older firmware hides this tab. See the firmware README for binary layout. This does not change the existing command/receipt, OTA, or mesh protocol.
 
 ## Publish on GitHub Pages
 

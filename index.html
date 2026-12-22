@@ -25,7 +25,7 @@ Original project: https://github.com/zh1gr/pix -->
 </head>
 <body>
 <main class="shell">
-<header><div class="brand"><div class="brand-icon"><canvas id="logo" width="24" height="24" aria-hidden="true"></canvas></div><div><h1>PIX</h1><small>PIXEL controller</small></div></div><span class="version">WEB / 0.2.1</span></header>
+<header><div class="brand"><div class="brand-icon"><canvas id="logo" width="24" height="24" aria-hidden="true"></canvas></div><div><h1>PIX</h1><small>PIXEL controller</small></div></div><span class="version">WEB / 0.2.2</span></header>
 <section class="hero" aria-label="Подключение к PIXEL">
 <div class="display"><div class="oled"><canvas id="face" width="128" height="64" aria-label="Иллюстрация PIXEL"></canvas></div><span class="muted">PIXEL · иллюстрация</span></div>
 <div class="connection"><div class="status" id="connectionStatus" data-kind="idle"><span class="dot"></span><span id="connectionText">Запуск JavaScript…</span></div><div><h2 id="deviceName">—</h2><p id="deviceId" hidden></p></div><div class="connect-row"><button class="primary" id="connect">Подключить</button><button class="ghost" id="disconnect" hidden>Отключить</button></div><p id="connectionHint">Выбери PIXEL в списке Bluetooth. При запросе введи PIN с OLED.</p></div>
@@ -41,7 +41,7 @@ Original project: https://github.com/zh1gr/pix -->
 </details>
 <div id="groupBanner" class="group-banner" role="status" hidden></div>
 <div id="groupPolicyBox" class="field" hidden><label for="groupPolicy">Режим общей сети</label><select id="groupPolicy"><option value="confirmed">С подтверждением готовности</option><option value="legacy">Совместимый (без подтверждения)</option></select></div>
-<nav class="tabs" role="tablist" aria-label="Управление"><button role="tab" id="tab-actions" aria-controls="panel-actions" aria-selected="true" data-tab="actions">Действия</button><button role="tab" id="tab-mood" aria-controls="panel-mood" aria-selected="false" data-tab="mood">Эмоции</button><button role="tab" id="tab-text" aria-controls="panel-text" aria-selected="false" data-tab="text">Текст</button><button role="tab" id="tab-rgb" hidden aria-controls="panel-rgb" aria-selected="false" data-tab="rgb">RGB</button><button role="tab" id="tab-profile" hidden aria-controls="panel-profile" aria-selected="false" data-tab="profile">Профиль</button><button role="tab" id="tab-assets" hidden aria-controls="panel-assets" aria-selected="false" data-tab="assets">Рисунки</button><button role="tab" id="tab-ota" hidden aria-controls="panel-ota" aria-selected="false" data-tab="ota">Обновление</button></nav>
+<nav class="tabs" role="tablist" aria-label="Управление"><button role="tab" id="tab-actions" aria-controls="panel-actions" aria-selected="true" data-tab="actions">Действия</button><button role="tab" id="tab-mood" aria-controls="panel-mood" aria-selected="false" data-tab="mood">Эмоции</button><button role="tab" id="tab-text" aria-controls="panel-text" aria-selected="false" data-tab="text">Текст</button><button role="tab" id="tab-rgb" hidden aria-controls="panel-rgb" aria-selected="false" data-tab="rgb">RGB</button><button role="tab" id="tab-profile" hidden aria-controls="panel-profile" aria-selected="false" data-tab="profile">Профиль</button><button role="tab" id="tab-assets" hidden aria-controls="panel-assets" aria-selected="false" data-tab="assets">Рисунки</button><button role="tab" id="tab-ota" hidden aria-controls="panel-ota" aria-selected="false" data-tab="ota">Обновление</button><button role="tab" id="tab-health" hidden aria-controls="panel-health" aria-selected="false" data-tab="health">Диагностика</button></nav>
 <section class="panel" id="panel-actions" role="tabpanel" aria-labelledby="tab-actions">
 <div class="section-head"><h2>Действие</h2><div class="seg" aria-label="Получатели"><button id="localMode" aria-pressed="true">Один PIXEL</button><button id="groupMode" aria-pressed="false" disabled>Вся сеть</button></div></div>
 <div class="actions" id="actions"></div>
@@ -87,6 +87,14 @@ Original project: https://github.com/zh1gr/pix -->
 <div class="profile-controls"><button class="primary" id="otaUpdate" disabled>Обновить PIXEL</button><button id="otaCancel" disabled>Отменить</button><button class="ghost" id="otaRollback" disabled>Откат к предыдущей версии</button></div>
 <progress id="otaProgress" max="100" value="0" style="width:100%"></progress><div class="counter" id="otaPercent">0%</div>
 <div class="asset-progress" id="otaStatus" role="status" aria-live="polite">—</div></section>
+<section class="panel" id="panel-health" role="tabpanel" aria-labelledby="tab-health" hidden>
+<div class="section-head"><h2>Диагностика PIXEL</h2></div>
+<div class="profile-controls"><button class="primary" id="diagRead" disabled>Прочитать</button><button id="diagRemember" disabled>Запомнить замер</button><button id="diagClear" disabled>Удалить замер</button></div>
+<p class="hint" id="diagMemory">Сначала прочитай состояние.</p>
+<textarea id="diagReport" rows="15" readonly aria-label="Отчёт устройства">—</textarea>
+<button id="diagCopy" disabled>Скопировать отчёт</button>
+<p class="hint">Замер сохраняется в этом браузере по постоянному ID. Прочитай повторно через час, сутки или после перезапуска. Температура — внутри кристалла, не корпуса.</p>
+</section>
 <div class="tools-row"><button id="ping" data-send disabled>Проверить связь</button><button id="info" data-send disabled>Обновить данные</button><button id="clear" data-send disabled>Сбросить текст / эмоцию</button></div>
 <div class="bottom">
 <details><summary>Как подключиться</summary><p>Android / ПК: Chrome или совместимый браузер с Web Bluetooth. iPhone: открой HTTPS-страницу в Bluefy (Safari сам не поддерживает Web Bluetooth). На некоторых устройствах нужно разрешить Bluetooth в настройках системы.</p><p>Отсоедини nRF Connect или другой BLE-клиент перед подключением. PIN показывается на дисплее PIXEL при сопряжении. После отключения повторный запрос PIN возможен.</p><p>Дополнительные способы поиска находятся в блоке диагностики.</p></details>
@@ -124,7 +132,7 @@ Original project: https://github.com/zh1gr/pix -->
 (function () {
 // Wire v1 — compatible with PIXEL firmware 0.6.5.5+. No mesh secrets or firmware-specific IDs.
 const SERVICE="a7e10000-7c9d-46c8-b330-6a85734b5000";
-const UUID={command:"a7e10001-7c9d-46c8-b330-6a85734b5000",receipt:"a7e10002-7c9d-46c8-b330-6a85734b5000",info:"a7e10003-7c9d-46c8-b330-6a85734b5000",profile:"a7e10004-7c9d-46c8-b330-6a85734b5000",asset:"a7e10005-7c9d-46c8-b330-6a85734b5000",otaInput:"a7e10006-7c9d-46c8-b330-6a85734b5000",otaStatus:"a7e10007-7c9d-46c8-b330-6a85734b5000"};
+const UUID={command:"a7e10001-7c9d-46c8-b330-6a85734b5000",receipt:"a7e10002-7c9d-46c8-b330-6a85734b5000",info:"a7e10003-7c9d-46c8-b330-6a85734b5000",profile:"a7e10004-7c9d-46c8-b330-6a85734b5000",asset:"a7e10005-7c9d-46c8-b330-6a85734b5000",otaInput:"a7e10006-7c9d-46c8-b330-6a85734b5000",otaStatus:"a7e10007-7c9d-46c8-b330-6a85734b5000",diagnostics:"a7e10008-7c9d-46c8-b330-6a85734b5000"};
 const actions=[["👋","Привет"],["☕","Кофе"],["💧","Вода"],["🤸","Разминка"],["💃","Танец"],["🎧","Музыка"],["💭","Думать"],["🎉","Праздник"],["🌙","Отдых"],["⭐","Поддержка"],["🎆","Новый год"],["🎄","Рождество"]];
 const moods=["Обычное","Радость","Злость","Грусть","Удивление","Сон","Растерянность","Подмигнуть","Восторг","Скука","Скепсис","Страх"];
 const $=id=>document.getElementById(id);
@@ -216,7 +224,7 @@ function encodeCommand(op,id,ttl,duration,payload=[]){
 }
 function view(v,n){const d=v instanceof DataView?v:new DataView(v.buffer||v,v.byteOffset||0,v.byteLength);if(d.byteLength<n||d.getUint8(0)!==1)throw Error("Несовместимый BLE-протокол.");return d}
 const hex=b=>Array.from(b,n=>n.toString(16).padStart(2,"0")).join("").toUpperCase();
-function decodeInfo(v){let d=view(v,16),u=i=>d.getUint8(i);return{version:[u(1),u(2),u(3),u(4)].join("."),mac:Array.from({length:6},(_,i)=>u(i+5).toString(16).padStart(2,"0")).join(":").toUpperCase(),total:u(11),direct:u(12),caps:u(13),language:u(14),thermal:u(15),profile:d.byteLength>=28&&u(27)===1,assets:d.byteLength>=30&&u(28)===8?u(28):0,assetMask:d.byteLength>=30&&u(28)===8?u(29):0,timing:d.byteLength>=31?u(30):0,groupAsset:d.byteLength>=32&&u(31)===1,ota:d.byteLength>=33&&u(32)===1,sync:d.byteLength>=27&&u(16)===1?{phase:u(17),expected:u(18),ready:u(19),acked:u(20),seconds:d.getUint16(21,true),request:d.getUint32(23,true)}:null}}
+function decodeInfo(v){let d=view(v,16),u=i=>d.getUint8(i);return{version:[u(1),u(2),u(3),u(4)].join("."),mac:Array.from({length:6},(_,i)=>u(i+5).toString(16).padStart(2,"0")).join(":").toUpperCase(),total:u(11),direct:u(12),caps:u(13),language:u(14),thermal:u(15),profile:d.byteLength>=28&&u(27)===1,assets:d.byteLength>=30&&u(28)===8?u(28):0,assetMask:d.byteLength>=30&&u(28)===8?u(29):0,timing:d.byteLength>=31?u(30):0,groupAsset:d.byteLength>=32&&u(31)===1,ota:d.byteLength>=33&&u(32)===1,diagnostics:d.byteLength>=34&&u(33)===1,sync:d.byteLength>=27&&u(16)===1?{phase:u(17),expected:u(18),ready:u(19),acked:u(20),seconds:d.getUint16(21,true),request:d.getUint32(23,true)}:null}}
 function decodeReceipt(v){let d=view(v,12),u=i=>d.getUint8(i);return{status:u(1),op:u(2),id:d.getUint32(3,true),detail:u(7),total:u(8),direct:u(9),caps:u(10)}}
 function status(t,kind="idle"){$("connectionStatus").dataset.kind=kind;$("connectionText").textContent=t}
 function notice(t,kind="idle"){$("notice").dataset.kind=kind;$("notice").textContent=t;if(kind==="error")showDiagnostic()}
@@ -580,6 +588,75 @@ async function otaRollback(){
  finally{if(session===s){s.otaJob=false;s.otaActivating=false;renderControls()}}
 }
 
+const diagnosticBaselines=new Map();
+function decodeDiagnostics(v){
+ const d=view(v,80),u=i=>d.getUint8(i),n=i=>d.getUint32(i,true),f=u(3);
+ if(d.byteLength!==80||u(1)!==4||!n(4)||u(25)>u(24)||u(26)>48||u(27)>48||u(77)>48)throw Error("Несовместимый формат диагностики");
+ return{protocol:u(1),reset:u(2),ready:!!(f&1),dirty:!!(f&2),durable:!!(f&4),loaded:!!(f&8),temp:f&16?d.getInt16(20,true)/10:null,peak:f&32?d.getInt16(22,true)/10:null,profile:!!(f&64),assets:!!(f&128),boot:n(4),uptime:n(8),heap:n(12),minHeap:n(16),total:u(24),direct:u(25),known:u(26),savedKnown:u(27),liveHash:n(28),savedHash:n(32),bootHash:n(36),savedDialogs:n(40),dialogs:n(44),saveOK:n(48),saveFailed:n(52),completed:n(56),lost:n(60),tx:n(64),rx:n(68),relay:n(72),thermal:u(76),bootKnown:u(77),ota:u(78),at:Date.now()};
+}
+function diagKey(mac){return "pixel-diagnostic-v1:"+mac}
+function diagBaseline(mac){
+ if(diagnosticBaselines.has(mac))return diagnosticBaselines.get(mac);
+ try{const a=JSON.parse(localStorage.getItem(diagKey(mac))||"null");if(a&&a.mac===mac&&Number.isInteger(a.boot)&&Number.isInteger(a.uptime)&&Number.isFinite(a.at)&&typeof a.durable==="boolean")return a}catch{}
+ return null;
+}
+function diagHex(n){return (n>>>0).toString(16).toUpperCase().padStart(8,"0")}
+function diagTime(n){return Math.floor(n/3600)+"ч "+Math.floor(n%3600/60)+"м "+n%60+"с"}
+function diagCompare(d,b){
+ if(!b)return "Нет начального замера. Сохрани его для проверки после перезапуска или через час/сутки.";
+ if(d.boot===b.boot&&d.uptime>=b.uptime)return "Тот же запуск: прошло "+diagTime(d.uptime-b.uptime)+". Перезапуск не обнаружен между замерами.";
+ if(d.boot===b.boot)return "Время работы уменьшилось: непрерывность не подтверждена.";
+ if(!b.durable)return "Новый запуск. В начальном замере не было сохранённой памяти.";
+ if(!d.loaded)return "Новый запуск: восстановление социальной памяти не подтверждено.";
+ if(d.bootHash===b.savedHash&&d.bootKnown===b.savedKnown)return "Новый запуск: контрольная сумма и число знакомых совпали с сохранением из начального замера.";
+ return "Новый запуск: память восстановлена, но контрольная сумма отличается. Возможно, перед перезапуском произошло более свежее сохранение.";
+}
+function renderDiagnostics(){
+ const s=session,available=!!(isReady()&&s.info.diagnostics),d=available?s.diagnostics:null,b=available?diagBaseline(s.info.mac):null;
+ $("tab-health").hidden=!available;
+ if(!available&&$("tab-health").getAttribute("aria-selected")==="true")selectTab("actions");
+ $("diagRead").disabled=!available||!isFree();$("diagRemember").disabled=!available||!d||!isFree();$("diagClear").disabled=!available||!b;
+ $("diagCopy").disabled=!d;
+ $("diagMemory").textContent=available?(s.diagError|| (d?diagCompare(d,b):(b?"Начальный замер найден. Прочитай текущее состояние.":"Сначала прочитай состояние."))):"—";
+ $("diagReport").value=d?[
+ "PIXEL "+s.info.mac+" / "+s.info.version+" / сеть v"+d.protocol,
+ "Снимок: "+new Date(d.at).toLocaleString(),
+ "Запуск: "+diagHex(d.boot)+" · uptime "+diagTime(d.uptime)+" · reset "+d.reset,
+ "Heap: "+d.heap+" байт · минимум "+d.minHeap,
+ "Кристалл: "+(d.temp===null?"нет данных":d.temp.toFixed(1)+" °C")+" · максимум "+(d.peak===null?"нет данных":d.peak.toFixed(1)+" °C")+" · "+(["норма","тепло","горячо"][d.thermal]||d.thermal),
+ "Соседи: "+d.total+" / прямых "+d.direct,
+ "NVS: "+(d.ready?"доступна":"недоступна")+" · "+(d.loaded?"восстановлена при старте":"нет подтверждённого восстановления"),
+ "Знакомые: "+d.known+" · записано "+d.savedKnown+" · при старте "+d.bootKnown,
+ "Память: "+diagHex(d.liveHash)+" · "+(d.dirty?"есть несохранённые изменения":"без несохранённых изменений"),
+ "Сохранение: "+(d.durable?diagHex(d.savedHash):"нет")+" · при старте "+(d.loaded?diagHex(d.bootHash):"нет"),
+ "Диалоги в памяти: "+d.dialogs+" · записано "+d.savedDialogs,
+ "Записи за запуск: "+d.saveOK+" · ошибок "+d.saveFailed,
+ "Диалоги с запуска: "+d.completed+" · тайм-ауты "+d.lost,
+ "Радио: TX "+d.tx+" · RX "+d.rx+" · mesh relay "+d.relay,
+ "Профиль: "+(d.profile?"OK":"нет")+" · рисунки: "+(d.assets?"OK":"нет")+" · OTA phase "+d.ota,
+ b?"Начальный замер: "+new Date(b.at).toLocaleString()+" · "+diagTime(b.uptime)+" · сохранение "+(b.durable?diagHex(b.savedHash):"нет"):"",
+ diagCompare(d,b)
+ ].filter(Boolean).join("\n"):"—";
+}
+async function refreshDiagnostics(){
+ if(!isFree()||!session?.info.diagnostics)return;const s=session;s.refreshing=true;s.diagError="";renderControls();
+ try{
+  if(!s.diagnosticChar)s.diagnosticChar=await deadline(s.service.getCharacteristic(UUID.diagnostics),5000,"Нет характеристики диагностики");
+  assertCurrent(s);const v=await deadline(s.diagnosticChar.readValue(),10000,"Нет ответа диагностики");assertCurrent(s);s.diagnostics=decodeDiagnostics(v);
+ }catch(e){if(session===s){s.diagnostics=null;s.diagError=errorText(e)}}
+ finally{if(session===s){s.refreshing=false;renderControls()}}
+}
+function rememberDiagnostics(){
+ if(!isFree()||!session?.diagnostics)return;const s=session,d=s.diagnostics;
+ const b={mac:s.info.mac,boot:d.boot,uptime:d.uptime,at:d.at,durable:d.durable,savedHash:d.savedHash,savedKnown:d.savedKnown};
+ diagnosticBaselines.set(b.mac,b);let persisted=false;try{localStorage.setItem(diagKey(b.mac),JSON.stringify(b));persisted=true}catch{}
+ s.diagError="Замер сохранён "+(persisted?"в браузере.":"до закрытия страницы.")+(d.dirty?" Для сравнения взята последняя фактическая запись NVS, не текущая RAM.":"");renderControls();
+}
+function clearDiagnostics(){if(!session?.info)return;const mac=session.info.mac;diagnosticBaselines.set(mac,null);try{localStorage.removeItem(diagKey(mac))}catch{}session.diagError="";renderControls()}
+$("diagRead").addEventListener("click",refreshDiagnostics);
+$("diagRemember").addEventListener("click",rememberDiagnostics);
+$("diagClear").addEventListener("click",clearDiagnostics);
+$("diagCopy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("diagReport").value)}catch{$("diagReport").focus();$("diagReport").select()}});
 function renderControls(){
  const ready=isReady(),free=isFree(),i=session?.info;
  $("connect").disabled=choosing||!!session;for(const id of ["connectAll","connectUuid","connectName"])$(id).disabled=$("connect").disabled;$("disconnect").hidden=!session;
@@ -609,7 +686,7 @@ function renderControls(){
  $("tab-rgb").hidden=!hasRGB;
  if(!hasRGB&&$("tab-rgb").getAttribute("aria-selected")==="true")selectTab("actions");
  $("sendRGB").disabled=!free||!hasRGB||i.thermal===2;
- renderProfileControls();renderAssetControls();renderOTA();
+ renderProfileControls();renderAssetControls();renderOTA();renderDiagnostics();
 
 }
 function reset(s,reason,kind="idle"){
@@ -817,7 +894,7 @@ window.__pixBoot.ready=true;
 status(initialBluetooth?"Не подключён":"Проверка BLE");
 notice(initialBluetooth?"Подключи устройство, чтобы отправлять команды.":"Web Bluetooth пока не обнаружен. Нажми «Подключить» для повторной проверки.",initialBluetooth?"idle":"busy");
 if(!initialBluetooth)showDiagnostic();
-log("PIX Web 0.2.1: "+$("diagState").textContent);
+log("PIX Web 0.2.2: "+$("diagState").textContent);
 renderControls();
 let probes=0;
 const probeTimer=setInterval(()=>{
