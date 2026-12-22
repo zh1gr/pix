@@ -1,4 +1,4 @@
-# PIX Web v0.1.9
+# PIX Web v0.2.0
 
 A lightweight, static Web Bluetooth controller for the [PIXEL](https://github.com/zh1gr/pix) ESP32 companion devices. No backend, build step, framework or cloud data storage is required.
 
@@ -6,7 +6,7 @@ Live controller: https://zh1gr.github.io/pix/
 
 ## Getting started
 
-1. Flash a PIXEL with compatible firmware (v0.6.7.3 recommended).
+1. Flash a PIXEL with compatible firmware (v0.6.7.4 recommended).
 2. Open the controller on an HTTPS page. On desktop/Android, use a Web Bluetooth-compatible browser; on iPhone, use Bluefy (the tested route for this project).
 3. Select a PIXEL, pair using the six-digit PIN shown on its OLED (enter all digits without a space) and wait for connection.
 4. Choose a local action, face expression, custom text or a group event. RGB controls are displayed only on a board reporting RGB capability.
@@ -19,7 +19,7 @@ The Bluetooth scan name and network address remain stable. The controller always
 
 ## Custom drawings
 
-With firmware v0.6.7.1+, open **Рисунки**. Draw a monochrome 64×28 bitmap using the pen or eraser, with undo/redo, invert, a face template and OLED preview. Choose one of eight persistent slots, set an optional name (24 UTF-8 bytes), and save. Load a saved drawing, edit, delete, or show it for 1–30 seconds. The footer remains untouched. Upload uses four 56-byte pieces and an explicit checked commit; interrupted transfers do not overwrite the previous slot. Drawings are static, local-only, and do not alter personality. Cross-device asset sharing and group playback are planned separately.
+With firmware v0.6.7.1+, open **Рисунки**. Draw a monochrome 64×28 bitmap using the pen or eraser, with undo/redo, invert, a face template and OLED preview. Choose one of eight persistent slots, set an optional name (24 UTF-8 bytes), and save. Load a saved drawing, edit, delete, or show it for 1–30 seconds. The footer remains untouched. Upload uses four 56-byte pieces and an explicit checked commit; interrupted transfers do not overwrite the previous slot. Drawings are static and do not alter personality. With v0.6.7.4+, use **Показать всей сети** to show a saved slot across known neighbors. The device transfers missing fragments by content ID and recipients verify the bitmap before READY; a repeat from their RAM cache avoids bitmap transfer. Preparation + COMMIT can take up to 70 seconds. Missing READY cancels before COMMIT. Older known participants can cause cancellation. Received drawings do not overwrite persistent slots. The button is hidden on firmware without the new capability.
 
 ## Publish on GitHub Pages
 
@@ -27,7 +27,7 @@ Copy **index.html**, **README.md** and **LICENSE** to the root of the GitHub rep
 
 ## Group behavior
 
-On v0.6.6.0+, the default confirmed mode supports group actions, group text and all 12 existing moods. PREPARE collects READY from the neighbors known at request time; a missing READY cancels the event. COMMIT is followed by ACK from recipients. ACK confirms acceptance of the commit, not physical display; partitions and packet loss can still cause partial execution. The status bar reports the phase and counts. With v0.6.7.2+, the maximum preparation + commit budget for up to four neighbors is 28 s for action/mood and 32–41 s for text; more neighbors increase the budget. The start is scheduled earlier when every READY arrives. During PREPARE, the status shows time until cancellation (not time until launch); during COMMIT, time until launch. Missing READY count is logged. Earlier firmware retains the 20 s / 24–33 s budget and its previous countdown semantics. The compatible (unconfirmed) mode remains available for mixed firmware for action and text. Group custom drawing is planned, not implemented.
+On v0.6.6.0+, the default confirmed mode supports group actions, group text and all 12 existing moods. PREPARE collects READY from the neighbors known at request time; a missing READY cancels the event. COMMIT is followed by ACK from recipients. ACK confirms acceptance of the commit, not physical display; partitions and packet loss can still cause partial execution. The status bar reports the phase and counts. With v0.6.7.2+, the maximum preparation + commit budget for up to four neighbors is 28 s for action/mood and 32–41 s for text; more neighbors increase the budget. The start is scheduled earlier when every READY arrives. During PREPARE, the status shows time until cancellation (not time until launch); during COMMIT, time until launch. Missing READY count is logged. Earlier firmware retains the 20 s / 24–33 s budget and its previous countdown semantics. The compatible (unconfirmed) mode remains available for mixed firmware for action and text. Group custom drawings (v0.6.7.4+) always use confirmed mode and a preparation + commit budget of up to 70 seconds; incomplete drawings cannot produce READY.
 
 ### Legacy group mode
 
@@ -39,7 +39,7 @@ On v0.6.6.0+, the default confirmed mode supports group actions, group text and 
 
 ## BLE interface
 
-GATT v1 service: `a7e10000-7c9d-46c8-b330-6a85734b5000`. Command / receipt / info use suffixes 0001/0002/0003 respectively, with the rest of the UUID unchanged. Opcodes 1–8: ping, action, mood, text, RGB, clear, collective action, collective text. Capabilities are read from Info/Receipt, including bit 7 (fast group text timing); original packet encodings retained. Opcodes 9–11 add confirmed action, text and mood. Info's optional extension (27 bytes total) reports confirmation support and transaction status. Older Info (16 bytes) remains supported. Profile capability: byte 27 = 1 (Info length 28). Characteristic 0004 returns the authenticated versioned 11–75 byte profile. Opcode 12 writes the same profile; opcode 13 restores defaults. Both use duration 0. Drawings: Info bytes 28–29 (slot count 8 / occupied mask); characteristic 0005 holds the selected read page. Opcodes 14–19: begin, chunk, commit, show, delete, select read page. Only show uses duration 1–30. Info byte 30 = 2 (31-byte Info) identifies the updated timing/countdown semantics in firmware v0.6.7.2. Older lengths remain supported. Old GATT packets stay unchanged.
+GATT v1 service: `a7e10000-7c9d-46c8-b330-6a85734b5000`. Command / receipt / info use suffixes 0001/0002/0003 respectively, with the rest of the UUID unchanged. Opcodes 1–8: ping, action, mood, text, RGB, clear, collective action, collective text. Capabilities are read from Info/Receipt, including bit 7 (fast group text timing); original packet encodings retained. Opcodes 9–11 add confirmed action, text and mood. Info's optional extension (27 bytes total) reports confirmation support and transaction status. Older Info (16 bytes) remains supported. Profile capability: byte 27 = 1 (Info length 28). Characteristic 0004 returns the authenticated versioned 11–75 byte profile. Opcode 12 writes the same profile; opcode 13 restores defaults. Both use duration 0. Drawings: Info bytes 28–29 (slot count 8 / occupied mask); characteristic 0005 holds the selected read page. Opcodes 14–19: begin, chunk, commit, show, delete, select read page. Only show uses duration 1–30 among opcodes 14–19. Info byte 30 = 2 (31-byte Info) identifies the updated timing/countdown semantics in firmware v0.6.7.2. Info byte 31 = 1 (32-byte Info) advertises group drawing support. Opcode 20 requests confirmed group playback of a saved slot (one payload byte, 0–7, duration 1–30 s); no bitmap is sent by Web in this command. Older lengths remain supported. Old GATT packets stay unchanged.
 
 ## License
 

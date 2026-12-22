@@ -25,7 +25,7 @@ Original project: https://github.com/zh1gr/pix -->
 </head>
 <body>
 <main class="shell">
-<header><div class="brand"><div class="brand-icon"><canvas id="logo" width="24" height="24" aria-hidden="true"></canvas></div><div><h1>PIX</h1><small>PIXEL controller</small></div></div><span class="version">WEB / 0.1.9</span></header>
+<header><div class="brand"><div class="brand-icon"><canvas id="logo" width="24" height="24" aria-hidden="true"></canvas></div><div><h1>PIX</h1><small>PIXEL controller</small></div></div><span class="version">WEB / 0.2.0</span></header>
 <section class="hero" aria-label="Подключение к PIXEL">
 <div class="display"><div class="oled"><canvas id="face" width="128" height="64" aria-label="Иллюстрация PIXEL"></canvas></div><span class="muted">PIXEL · иллюстрация</span></div>
 <div class="connection"><div class="status" id="connectionStatus" data-kind="idle"><span class="dot"></span><span id="connectionText">Запуск JavaScript…</span></div><div><h2 id="deviceName">—</h2><p id="deviceId" hidden></p></div><div class="connect-row"><button class="primary" id="connect">Подключить</button><button class="ghost" id="disconnect" hidden>Отключить</button></div><p id="connectionHint">Выбери PIXEL в списке Bluetooth. При запросе введи PIN с OLED.</p></div>
@@ -74,9 +74,9 @@ Original project: https://github.com/zh1gr/pix -->
 <div class="asset-toolbar"><button id="assetTemplate">Шаблон лица</button><button id="assetInvert">Инвертировать</button><button id="assetClear">Очистить холст</button></div>
 <div class="profile-grid"><div class="field"><label for="assetSlot">Слот устройства</label><select id="assetSlot"></select></div><div class="field"><label for="assetLabel">Название рисунка</label><input id="assetLabel" type="text" placeholder="Например, Улыбка" autocomplete="off"><div class="counter"><span>До 24 байт UTF-8</span><span id="assetLabelCount">0 / 24</span></div></div></div>
 <div class="field"><label for="assetSeconds">Длительность показа</label><div class="range"><input type="range" id="assetSeconds" min="1" max="30" value="10"><output id="assetDuration">10 с</output></div></div>
-<div class="profile-controls"><button class="primary" id="assetSave" disabled>Сохранить рисунок</button><button id="assetLoad" disabled>Загрузить из PIXEL</button><button id="assetShow" disabled>Показать сохранённый</button><button class="ghost" id="assetDelete" disabled>Удалить из слота</button></div>
+<div class="profile-controls"><button class="primary" id="assetSave" disabled>Сохранить рисунок</button><button id="assetLoad" disabled>Загрузить из PIXEL</button><button id="assetShow" disabled>Показать сохранённый</button><button id="assetGroupShow" hidden disabled>Показать всей сети</button><button class="ghost" id="assetDelete" disabled>Удалить из слота</button></div>
 <div class="asset-progress" id="assetStatus" role="status" aria-live="polite">Выбери слот и нарисуй эмоцию.</div>
-<p class="hint">Рисунок сохраняется на подключённом PIXEL. Удерживай и веди пальцем; на клавиатуре — стрелки и пробел. Нижняя строка OLED остаётся свободной. Между устройствами рисунки пока не передаются.</p>
+<p class="hint">Рисунок сохраняется на подключённом PIXEL. Удерживай и веди пальцем; на клавиатуре — стрелки и пробел. Нижняя строка OLED остаётся свободной. Для общего показа сохрани рисунок в слот, затем нажми «Показать всей сети» (v0.6.7.4+). Первый обмен может занять до 70 секунд; при отсутствии READY событие отменится.</p>
 </section>
 <div class="tools-row"><button id="ping" data-send disabled>Проверить связь</button><button id="info" data-send disabled>Обновить данные</button><button id="clear" data-send disabled>Сбросить текст / эмоцию</button></div>
 <div class="bottom">
@@ -180,7 +180,7 @@ function assetCommandValid(op,d,p){
  if(op===14){try{return d===0&&p.length>=9&&p.length<=33&&assetLabelBytes(new TextDecoder("utf-8",{fatal:true,ignoreBOM:true}).decode(Uint8Array.from(p.slice(9)))).length===p.length-9}catch(e){return false}}
  if(op===15)return d===0&&p.length===2+AC&&byte(p[1],0,3);
  if(op===16)return d===0&&p.length===9;
- if(op===17)return p.length===1&&byte(d,1,30);
+ if(op===17||op===20)return p.length===1&&byte(d,1,30);
  if(op===18)return d===0&&p.length===1;
  if(op===19)return d===0&&p.length===2&&byte(p[1],0,4);
  return false;
@@ -201,13 +201,13 @@ function decodeAssetPage(v,slot,page){
 function encodeCommand(op,id,ttl,duration,payload=[]){
  if(!byte(id,1,0xffffffff)||!byte(ttl,1,60)||!byte(duration,0,60)||!Array.from(payload).every(n=>byte(n,0,255)))throw Error("Неверные параметры команды");
  let valid=false,p=Array.from(payload);
- switch(op){case 1:case 6:case 13:valid=!p.length&&!duration;break;case 2:case 7:case 9:valid=p.length===1&&byte(p[0],1,12)&&!duration;break;case 3:case 11:valid=p.length===1&&byte(p[0],0,11)&&byte(duration,1,30);break;case 4:case 8:case 10:try{valid=(duration===0||byte(duration,10,60))&&textBytes(new TextDecoder("utf-8",{fatal:true,ignoreBOM:true}).decode(Uint8Array.from(p)),(op===8||op===10)?48:96).length===p.length}catch{}break;case 5:valid=p.length===3&&p.every(n=>byte(n,0,32))&&byte(duration,1,5);break;case 12:try{valid=!duration&&!!decodeProfile(new DataView(Uint8Array.from(p).buffer))}catch{}break;case 14:case 15:case 16:case 17:case 18:case 19:valid=assetCommandValid(op,duration,p);break;}
+ switch(op){case 1:case 6:case 13:valid=!p.length&&!duration;break;case 2:case 7:case 9:valid=p.length===1&&byte(p[0],1,12)&&!duration;break;case 3:case 11:valid=p.length===1&&byte(p[0],0,11)&&byte(duration,1,30);break;case 4:case 8:case 10:try{valid=(duration===0||byte(duration,10,60))&&textBytes(new TextDecoder("utf-8",{fatal:true,ignoreBOM:true}).decode(Uint8Array.from(p)),(op===8||op===10)?48:96).length===p.length}catch{}break;case 5:valid=p.length===3&&p.every(n=>byte(n,0,32))&&byte(duration,1,5);break;case 12:try{valid=!duration&&!!decodeProfile(new DataView(Uint8Array.from(p).buffer))}catch{}break;case 14:case 15:case 16:case 17:case 18:case 19:case 20:valid=assetCommandValid(op,duration,p);break;}
  if(!valid)throw Error("Неверная команда для протокола v1");
  const b=new Uint8Array(9+p.length);b.set([1,op]);new DataView(b.buffer).setUint32(2,id,true);b.set([ttl,duration,p.length],6);b.set(p,9);return b;
 }
 function view(v,n){const d=v instanceof DataView?v:new DataView(v.buffer||v,v.byteOffset||0,v.byteLength);if(d.byteLength<n||d.getUint8(0)!==1)throw Error("Несовместимый BLE-протокол.");return d}
 const hex=b=>Array.from(b,n=>n.toString(16).padStart(2,"0")).join("").toUpperCase();
-function decodeInfo(v){let d=view(v,16),u=i=>d.getUint8(i);return{version:[u(1),u(2),u(3),u(4)].join("."),mac:Array.from({length:6},(_,i)=>u(i+5).toString(16).padStart(2,"0")).join(":").toUpperCase(),total:u(11),direct:u(12),caps:u(13),language:u(14),thermal:u(15),profile:d.byteLength>=28&&u(27)===1,assets:d.byteLength>=30&&u(28)===8?u(28):0,assetMask:d.byteLength>=30&&u(28)===8?u(29):0,timing:d.byteLength>=31?u(30):0,sync:d.byteLength>=27&&u(16)===1?{phase:u(17),expected:u(18),ready:u(19),acked:u(20),seconds:d.getUint16(21,true),request:d.getUint32(23,true)}:null}}
+function decodeInfo(v){let d=view(v,16),u=i=>d.getUint8(i);return{version:[u(1),u(2),u(3),u(4)].join("."),mac:Array.from({length:6},(_,i)=>u(i+5).toString(16).padStart(2,"0")).join(":").toUpperCase(),total:u(11),direct:u(12),caps:u(13),language:u(14),thermal:u(15),profile:d.byteLength>=28&&u(27)===1,assets:d.byteLength>=30&&u(28)===8?u(28):0,assetMask:d.byteLength>=30&&u(28)===8?u(29):0,timing:d.byteLength>=31?u(30):0,groupAsset:d.byteLength>=32&&u(31)===1,sync:d.byteLength>=27&&u(16)===1?{phase:u(17),expected:u(18),ready:u(19),acked:u(20),seconds:d.getUint16(21,true),request:d.getUint32(23,true)}:null}}
 function decodeReceipt(v){let d=view(v,12),u=i=>d.getUint8(i);return{status:u(1),op:u(2),id:d.getUint32(3,true),detail:u(7),total:u(8),direct:u(9),caps:u(10)}}
 function status(t,kind="idle"){$("connectionStatus").dataset.kind=kind;$("connectionText").textContent=t}
 function notice(t,kind="idle"){$("notice").dataset.kind=kind;$("notice").textContent=t;if(kind==="error")showDiagnostic()}
@@ -220,7 +220,9 @@ function renderInfo(){const i=session?.info;$("deviceId").hidden=!i;$("deviceId"
 function textLeadMs(length,caps){return caps&cap.FAST_GROUP?20000+Math.max(0,Math.ceil((length+1)/4)-8)*1000:45000}
 function strictMode(){return !!(session?.info?.sync&&$("groupPolicy").value!=="legacy")}
 function groupLocked(){return groupUntil>Date.now()||!!(syncTrack&&!syncTrack.finalAt)}
+function confirmedOp(op){return (op>=9&&op<=11)||op===20}
 function plannedGroupMs(op,length,peers,timing=session?.info?.timing||0){
+ if(op===20)return 70000;
  let extra=Math.max(0,peers-4),prep=op===10?(timing===2?24000:16000)+Math.max(0,Math.ceil((length+2)/4)-4)*1000:(timing===2?20000:12000);
  return prep+extra*400+8000+extra*250;
 }
@@ -253,7 +255,7 @@ function updateGroup(){
   else{
    const r=t.report;
    $("groupBanner").hidden=false;
-   $("groupBanner").textContent=t.finalText||(r?(r.phase===3?"Запуск инициатора · ACK "+r.acked+"/"+r.expected:r.phase===2?"COMMIT · ACK "+r.acked+"/"+r.expected+" · ≈ "+r.seconds+" с":"PREPARE · READY "+r.ready+"/"+r.expected+(session?.info?.timing===2?" · до отмены: ":" · ≈ ")+r.seconds+" с"):"PREPARE · ожидаем статус · соседей: "+t.expected);
+   $("groupBanner").textContent=(t.op===20&&!t.finalText?"Рисунок · ":"")+(t.finalText||(r?(r.phase===3?"Запуск инициатора · ACK "+r.acked+"/"+r.expected:r.phase===2?"COMMIT · ACK "+r.acked+"/"+r.expected+" · ≈ "+r.seconds+" с":"PREPARE · READY "+r.ready+"/"+r.expected+(session?.info?.timing===2?" · до отмены: ":" · ≈ ")+r.seconds+" с"):"PREPARE · ожидаем статус · соседей: "+t.expected));
    if(!t.finalAt&&now>=t.pollAt)pollGroup(t);
    return;
   }
@@ -363,6 +365,7 @@ function renderAssetControls(){
  let validLabel=true;try{assetLabelBytes($("assetLabel").value)}catch(e){validLabel=false}
  $("assetLabelCount").textContent=encoder.encode($("assetLabel").value).length+" / 24";$("assetLabelCount").classList.toggle("bad",!validLabel);
  $("assetSave").disabled=!free||!validLabel;$("assetLoad").disabled=!free||!occupied;$("assetShow").disabled=!free||!occupied;$("assetDelete").disabled=!free||!occupied;
+ const shared=available&&!!s.info.groupAsset; $("assetGroupShow").hidden=!shared;$("assetGroupShow").disabled=!shared||!free||!occupied;
 }
 async function assetSend(s,op,arg,label){
  assertCurrent(s);const r=await send(op,0,arg,label,true);assertCurrent(s);
@@ -524,8 +527,8 @@ function handleReceipt(s,r){
  if(r.status===1){notice(p.label+" · в очереди PIXEL…","busy");return}
  p.result=r;
  if(r.status===2){
-  if(p.op>=9&&p.op<=11){
-   groupUntil=0;syncTrack={id:p.id,expected:r.detail,until:Date.now()+p.groupLead+12000,pollAt:0,finalAt:0,report:null};updateGroup();notice(p.label+" · запрос принят; ожидаем READY.","busy");
+  if(confirmedOp(p.op)){
+   groupUntil=0;syncTrack={id:p.id,op:p.op,expected:r.detail,until:Date.now()+p.groupLead+12000,pollAt:0,finalAt:0,report:null};updateGroup();notice(p.label+" · запрос принят; ожидаем READY.","busy");
   }else if(p.op===7||p.op===8){groupUntil=Date.now()+p.groupLead;groupKnown=r.detail;updateGroup();notice(p.label+" · запланировано. Известных соседей: "+r.detail+". Это не подтверждение доставки.","ok")}
   else notice(p.label+" · "+(p.op===1?"связь подтверждена.":"принято движком PIXEL."),"ok");
  }else notice(p.label+" · "+(resultText[r.status]||"Неизвестный статус: "+r.status),"error");
@@ -534,14 +537,15 @@ async function send(op,duration,payload,label,assetInternal=false){
  if(assetInternal?!(isReady()&&session.assetJob&&!session.pending&&!session.refreshing):!isFree())return;
  const s=session;if((op===7||op===9)&&(!(s.info.caps&cap.COLLECTIVE)||groupLocked()))return;
  if((op===8||op===10)&&(!(s.info.caps&cap.GROUP_TEXT)||groupLocked()))return;
- if(op>=9&&op<=11&&(!s.info.sync||groupLocked()))return;
+ if(confirmedOp(op)&&(!s.info.sync||groupLocked()))return;
+ if(op===20&&(!s.info.groupAsset||!s.info.assets||!(s.info.assetMask&(1<<payload[0]))))return;
  if((op===2||op===7||op===9)&&payload[0]>10&&!(s.info.caps&cap.HOLIDAY))return;
  if(op===5&&(!(s.info.caps&cap.RGB)||s.info.thermal===2))return;
  if((op===12||op===13)&&(!s.info.profile||groupLocked()))return;
  if(op>=14&&op<=19&&(!s.info.assets||groupLocked()))return;
  if(s.nextId>0xffffffff){notice("Лимит ID соединения; переподключись.","error");return}
  let bytes;try{bytes=encodeCommand(op,s.nextId,TTL,duration,payload)}catch(e){notice(e.message,"error");return}
- const p={id:s.nextId++,op,label,groupLead:op>=9&&op<=11?plannedGroupMs(op,payload.length,s.info.total):op===8?textLeadMs(payload.length,s.info.caps):20000,lastStatus:null,result:null};s.pending=p;renderControls();
+ const p={id:s.nextId++,op,label,groupLead:confirmedOp(op)?plannedGroupMs(op,payload.length,s.info.total):op===8?textLeadMs(payload.length,s.info.caps):20000,lastStatus:null,result:null};s.pending=p;renderControls();
  notice(label+" · отправка…","busy");log("TX #"+p.id+" "+hex(bytes));
  try{
   const c=s.command;
@@ -623,6 +627,7 @@ $("assetLabel").addEventListener("input",()=>{assetDirty=true;renderAssetControl
 $("assetSeconds").addEventListener("input",()=>{$("assetDuration").textContent=$("assetSeconds").value+" с"});
 $("assetSave").addEventListener("click",saveAsset);$("assetLoad").addEventListener("click",loadAsset);
 $("assetShow").addEventListener("click",()=>send(17,Number($("assetSeconds").value),[Number($("assetSlot").value)],"Показ рисунка"));
+$("assetGroupShow").addEventListener("click",()=>send(20,Number($("assetSeconds").value),[Number($("assetSlot").value)],"Общий рисунок"));
 $("assetDelete").addEventListener("click",deleteAsset);drawAsset();
 actions.forEach(([symbol,label],i)=>{const b=document.createElement("button");b.className="action";b.dataset.send="";b.disabled=true;const icon=document.createElement("span");icon.textContent=symbol;icon.setAttribute("aria-hidden","true");const t=document.createElement("span");t.textContent=label;b.append(icon,t);b.addEventListener("click",()=>send(group?(strictMode()?9:7):2,0,[i+1],(group?"Вся сеть: ":"")+label));$("actions").append(b)});
 moods.forEach((label,i)=>{const b=document.createElement("button");b.className="action";b.dataset.send="";b.disabled=true;const face=document.createElement("canvas");face.width=128;face.height=64;face.setAttribute("aria-hidden","true");drawFace(face,i);const t=document.createElement("span");t.textContent=label;b.append(face,t);b.addEventListener("click",()=>send(moodGroup?11:3,Number($("moodDuration").value),[i],(moodGroup?"Вся сеть: ":"")+label));$("moods").append(b)});
@@ -651,7 +656,7 @@ window.__pixBoot.ready=true;
 status(initialBluetooth?"Не подключён":"Проверка BLE");
 notice(initialBluetooth?"Подключи устройство, чтобы отправлять команды.":"Web Bluetooth пока не обнаружен. Нажми «Подключить» для повторной проверки.",initialBluetooth?"idle":"busy");
 if(!initialBluetooth)showDiagnostic();
-log("PIX Web 0.1.9: "+$("diagState").textContent);
+log("PIX Web 0.2.0: "+$("diagState").textContent);
 renderControls();
 let probes=0;
 const probeTimer=setInterval(()=>{
