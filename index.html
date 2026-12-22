@@ -25,7 +25,7 @@ Original project: https://github.com/zh1gr/pix -->
 </head>
 <body>
 <main class="shell">
-<header><div class="brand"><div class="brand-icon"><canvas id="logo" width="24" height="24" aria-hidden="true"></canvas></div><div><h1>PIX</h1><small>PIXEL controller</small></div></div><span class="version">WEB / 0.1.7</span></header>
+<header><div class="brand"><div class="brand-icon"><canvas id="logo" width="24" height="24" aria-hidden="true"></canvas></div><div><h1>PIX</h1><small>PIXEL controller</small></div></div><span class="version">WEB / 0.1.8</span></header>
 <section class="hero" aria-label="Подключение к PIXEL">
 <div class="display"><div class="oled"><canvas id="face" width="128" height="64" aria-label="Иллюстрация PIXEL"></canvas></div><span class="muted">PIXEL · иллюстрация</span></div>
 <div class="connection"><div class="status" id="connectionStatus" data-kind="idle"><span class="dot"></span><span id="connectionText">Запуск JavaScript…</span></div><h2 id="deviceName">—</h2><div class="connect-row"><button class="primary" id="connect">Подключить</button><button class="ghost" id="disconnect" hidden>Отключить</button></div><p id="connectionHint">Выбери PIXEL в списке Bluetooth. При запросе введи PIN с OLED.</p></div>
@@ -207,7 +207,7 @@ function encodeCommand(op,id,ttl,duration,payload=[]){
 }
 function view(v,n){const d=v instanceof DataView?v:new DataView(v.buffer||v,v.byteOffset||0,v.byteLength);if(d.byteLength<n||d.getUint8(0)!==1)throw Error("Несовместимый BLE-протокол.");return d}
 const hex=b=>Array.from(b,n=>n.toString(16).padStart(2,"0")).join("").toUpperCase();
-function decodeInfo(v){let d=view(v,16),u=i=>d.getUint8(i);return{version:[u(1),u(2),u(3),u(4)].join("."),mac:Array.from({length:6},(_,i)=>u(i+5).toString(16).padStart(2,"0")).join(":").toUpperCase(),total:u(11),direct:u(12),caps:u(13),language:u(14),thermal:u(15),profile:d.byteLength>=28&&u(27)===1,assets:d.byteLength>=30&&u(28)===8?u(28):0,assetMask:d.byteLength>=30&&u(28)===8?u(29):0,sync:d.byteLength>=27&&u(16)===1?{phase:u(17),expected:u(18),ready:u(19),acked:u(20),seconds:d.getUint16(21,true),request:d.getUint32(23,true)}:null}}
+function decodeInfo(v){let d=view(v,16),u=i=>d.getUint8(i);return{version:[u(1),u(2),u(3),u(4)].join("."),mac:Array.from({length:6},(_,i)=>u(i+5).toString(16).padStart(2,"0")).join(":").toUpperCase(),total:u(11),direct:u(12),caps:u(13),language:u(14),thermal:u(15),profile:d.byteLength>=28&&u(27)===1,assets:d.byteLength>=30&&u(28)===8?u(28):0,assetMask:d.byteLength>=30&&u(28)===8?u(29):0,timing:d.byteLength>=31?u(30):0,sync:d.byteLength>=27&&u(16)===1?{phase:u(17),expected:u(18),ready:u(19),acked:u(20),seconds:d.getUint16(21,true),request:d.getUint32(23,true)}:null}}
 function decodeReceipt(v){let d=view(v,12),u=i=>d.getUint8(i);return{status:u(1),op:u(2),id:d.getUint32(3,true),detail:u(7),total:u(8),direct:u(9),caps:u(10)}}
 function status(t,kind="idle"){$("connectionStatus").dataset.kind=kind;$("connectionText").textContent=t}
 function notice(t,kind="idle"){$("notice").dataset.kind=kind;$("notice").textContent=t;if(kind==="error")showDiagnostic()}
@@ -220,18 +220,18 @@ function renderInfo(){const i=session?.info;$("firmware").textContent=i?i.versio
 function textLeadMs(length,caps){return caps&cap.FAST_GROUP?20000+Math.max(0,Math.ceil((length+1)/4)-8)*1000:45000}
 function strictMode(){return !!(session?.info?.sync&&$("groupPolicy").value!=="legacy")}
 function groupLocked(){return groupUntil>Date.now()||!!(syncTrack&&!syncTrack.finalAt)}
-function plannedGroupMs(op,length,peers){
- let extra=Math.max(0,peers-4),prep=op===10?16000+Math.max(0,Math.ceil((length+2)/4)-4)*1000:12000;
+function plannedGroupMs(op,length,peers,timing=session?.info?.timing||0){
+ let extra=Math.max(0,peers-4),prep=op===10?(timing===2?24000:16000)+Math.max(0,Math.ceil((length+2)/4)-4)*1000:(timing===2?20000:12000);
  return prep+extra*400+8000+extra*250;
 }
 function finishTrack(message,kind){
  if(!syncTrack||syncTrack.finalAt)return;
- syncTrack.finalAt=Date.now()+10000;syncTrack.finalText=message;notice(message,kind);renderControls();
+ syncTrack.finalAt=Date.now()+20000;syncTrack.finalText=message;notice(message,kind);log(message);renderControls();
 }
 function updateReport(i){
  let t=syncTrack,r=i?.sync;if(!t||!r||r.request!==t.id||t.finalAt)return;
  t.report=r;
- if(r.phase===4)finishTrack("Отменено до COMMIT · готовность "+r.ready+"/"+r.expected+" соседей.","error");
+ if(r.phase===4)finishTrack("Отменено до COMMIT · готовность "+r.ready+"/"+r.expected+" соседей. Нет READY от "+(r.expected-r.ready)+". Проверь связь и повтори.","error");
  else if(r.phase===5)finishTrack("Инициатор не запустил событие; состояние остальных неизвестно.","error");
  else if(r.phase===3){
   if(!t.startedAt)t.startedAt=Date.now();
@@ -253,7 +253,7 @@ function updateGroup(){
   else{
    const r=t.report;
    $("groupBanner").hidden=false;
-   $("groupBanner").textContent=t.finalText||(r?(r.phase===3?"Запуск инициатора · ACK "+r.acked+"/"+r.expected:r.phase===2?"COMMIT · ACK "+r.acked+"/"+r.expected+" · ≈ "+r.seconds+" с":"PREPARE · READY "+r.ready+"/"+r.expected+" · ≈ "+r.seconds+" с"):"PREPARE · ожидаем статус · соседей: "+t.expected);
+   $("groupBanner").textContent=t.finalText||(r?(r.phase===3?"Запуск инициатора · ACK "+r.acked+"/"+r.expected:r.phase===2?"COMMIT · ACK "+r.acked+"/"+r.expected+" · ≈ "+r.seconds+" с":"PREPARE · READY "+r.ready+"/"+r.expected+(session?.info?.timing===2?" · до отмены: ":" · ≈ ")+r.seconds+" с"):"PREPARE · ожидаем статус · соседей: "+t.expected);
    if(!t.finalAt&&now>=t.pollAt)pollGroup(t);
    return;
   }
@@ -441,7 +441,7 @@ function renderControls(){
  $("byteCount").classList.toggle("bad",invalid&&n>0);
  if(invalid||(textGroup&&groupLocked()))$("sendText").disabled=true;
  if(textGroup){const lead=(strictMode()?plannedGroupMs(10,Math.min(48,n||1),i.total):textLeadMs(Math.min(48,n||1),i.caps))/1000;
-  $("textHint").textContent="До 48 байт UTF-8. Старт примерно через "+Math.ceil(lead)+" с. "+(strictMode()?"Если известный сосед не готов, запуск отменяется.":"Доставка не подтверждается.");}
+  $("textHint").textContent="До 48 байт UTF-8. "+(strictMode()&&i.timing===2?"Бюджет до "+Math.ceil(lead)+" с; раньше, если все готовы. ":"Старт примерно через "+Math.ceil(lead)+" с. ")+(strictMode()?"Если известный сосед не готов, запуск отменяется.":"Доставка не подтверждается.");}
  if(moodGroup&&groupLocked())Array.from($("moods").children).forEach(b=>b.disabled=true);
  const hasRGB=!!(ready&&i&&(i.caps&cap.RGB));
  $("tab-rgb").hidden=!hasRGB;
@@ -651,7 +651,7 @@ window.__pixBoot.ready=true;
 status(initialBluetooth?"Не подключён":"Проверка BLE");
 notice(initialBluetooth?"Подключи устройство, чтобы отправлять команды.":"Web Bluetooth пока не обнаружен. Нажми «Подключить» для повторной проверки.",initialBluetooth?"idle":"busy");
 if(!initialBluetooth)showDiagnostic();
-log("PIX Web 0.1.7: "+$("diagState").textContent);
+log("PIX Web 0.1.8: "+$("diagState").textContent);
 renderControls();
 let probes=0;
 const probeTimer=setInterval(()=>{
