@@ -25,7 +25,7 @@ Original project: https://github.com/zh1gr/pix -->
 </head>
 <body>
 <main class="shell">
-<header><div class="brand"><div class="brand-icon"><canvas id="logo" width="24" height="24" aria-hidden="true"></canvas></div><div><h1>PIX</h1><small>PIXEL controller</small></div></div><span class="version">WEB / 0.2.0</span></header>
+<header><div class="brand"><div class="brand-icon"><canvas id="logo" width="24" height="24" aria-hidden="true"></canvas></div><div><h1>PIX</h1><small>PIXEL controller</small></div></div><span class="version">WEB / 0.2.1</span></header>
 <section class="hero" aria-label="Подключение к PIXEL">
 <div class="display"><div class="oled"><canvas id="face" width="128" height="64" aria-label="Иллюстрация PIXEL"></canvas></div><span class="muted">PIXEL · иллюстрация</span></div>
 <div class="connection"><div class="status" id="connectionStatus" data-kind="idle"><span class="dot"></span><span id="connectionText">Запуск JavaScript…</span></div><div><h2 id="deviceName">—</h2><p id="deviceId" hidden></p></div><div class="connect-row"><button class="primary" id="connect">Подключить</button><button class="ghost" id="disconnect" hidden>Отключить</button></div><p id="connectionHint">Выбери PIXEL в списке Bluetooth. При запросе введи PIN с OLED.</p></div>
@@ -41,7 +41,7 @@ Original project: https://github.com/zh1gr/pix -->
 </details>
 <div id="groupBanner" class="group-banner" role="status" hidden></div>
 <div id="groupPolicyBox" class="field" hidden><label for="groupPolicy">Режим общей сети</label><select id="groupPolicy"><option value="confirmed">С подтверждением готовности</option><option value="legacy">Совместимый (без подтверждения)</option></select></div>
-<nav class="tabs" role="tablist" aria-label="Управление"><button role="tab" id="tab-actions" aria-controls="panel-actions" aria-selected="true" data-tab="actions">Действия</button><button role="tab" id="tab-mood" aria-controls="panel-mood" aria-selected="false" data-tab="mood">Эмоции</button><button role="tab" id="tab-text" aria-controls="panel-text" aria-selected="false" data-tab="text">Текст</button><button role="tab" id="tab-rgb" hidden aria-controls="panel-rgb" aria-selected="false" data-tab="rgb">RGB</button><button role="tab" id="tab-profile" hidden aria-controls="panel-profile" aria-selected="false" data-tab="profile">Профиль</button><button role="tab" id="tab-assets" hidden aria-controls="panel-assets" aria-selected="false" data-tab="assets">Рисунки</button></nav>
+<nav class="tabs" role="tablist" aria-label="Управление"><button role="tab" id="tab-actions" aria-controls="panel-actions" aria-selected="true" data-tab="actions">Действия</button><button role="tab" id="tab-mood" aria-controls="panel-mood" aria-selected="false" data-tab="mood">Эмоции</button><button role="tab" id="tab-text" aria-controls="panel-text" aria-selected="false" data-tab="text">Текст</button><button role="tab" id="tab-rgb" hidden aria-controls="panel-rgb" aria-selected="false" data-tab="rgb">RGB</button><button role="tab" id="tab-profile" hidden aria-controls="panel-profile" aria-selected="false" data-tab="profile">Профиль</button><button role="tab" id="tab-assets" hidden aria-controls="panel-assets" aria-selected="false" data-tab="assets">Рисунки</button><button role="tab" id="tab-ota" hidden aria-controls="panel-ota" aria-selected="false" data-tab="ota">Обновление</button></nav>
 <section class="panel" id="panel-actions" role="tabpanel" aria-labelledby="tab-actions">
 <div class="section-head"><h2>Действие</h2><div class="seg" aria-label="Получатели"><button id="localMode" aria-pressed="true">Один PIXEL</button><button id="groupMode" aria-pressed="false" disabled>Вся сеть</button></div></div>
 <div class="actions" id="actions"></div>
@@ -78,6 +78,15 @@ Original project: https://github.com/zh1gr/pix -->
 <div class="asset-progress" id="assetStatus" role="status" aria-live="polite">Выбери слот и нарисуй эмоцию.</div>
 <p class="hint">Рисунок сохраняется на подключённом PIXEL. Удерживай и веди пальцем; на клавиатуре — стрелки и пробел. Нижняя строка OLED остаётся свободной. Для общего показа сохрани рисунок в слот, затем нажми «Показать всей сети» (v0.6.7.4+). Первый обмен может занять до 70 секунд; при отсутствии READY событие отменится.</p>
 </section>
+<section class="panel" id="panel-ota" role="tabpanel" aria-labelledby="tab-ota" hidden>
+<div class="section-head"><h2>Обновление PIXEL</h2></div>
+<p class="hint" id="otaDevice">—</p>
+<div class="field"><label for="otaManifest">Версия из GitHub</label><button id="otaLoad" disabled>Проверить версии</button><select id="otaManifest" disabled></select></div>
+<div class="field"><label for="otaFile">Или локальный файл приложения (.bin)</label><input type="file" id="otaFile" accept=".bin,application/octet-stream" disabled></div>
+<p class="hint">Обновляется только подключённый PIXEL. Не выключай питание и не сворачивай браузер. Локальный файл имеет приоритет над выбранной версией GitHub.</p>
+<div class="profile-controls"><button class="primary" id="otaUpdate" disabled>Обновить PIXEL</button><button id="otaCancel" disabled>Отменить</button><button class="ghost" id="otaRollback" disabled>Откат к предыдущей версии</button></div>
+<progress id="otaProgress" max="100" value="0" style="width:100%"></progress><div class="counter" id="otaPercent">0%</div>
+<div class="asset-progress" id="otaStatus" role="status" aria-live="polite">—</div></section>
 <div class="tools-row"><button id="ping" data-send disabled>Проверить связь</button><button id="info" data-send disabled>Обновить данные</button><button id="clear" data-send disabled>Сбросить текст / эмоцию</button></div>
 <div class="bottom">
 <details><summary>Как подключиться</summary><p>Android / ПК: Chrome или совместимый браузер с Web Bluetooth. iPhone: открой HTTPS-страницу в Bluefy (Safari сам не поддерживает Web Bluetooth). На некоторых устройствах нужно разрешить Bluetooth в настройках системы.</p><p>Отсоедини nRF Connect или другой BLE-клиент перед подключением. PIN показывается на дисплее PIXEL при сопряжении. После отключения повторный запрос PIN возможен.</p><p>Дополнительные способы поиска находятся в блоке диагностики.</p></details>
@@ -115,7 +124,7 @@ Original project: https://github.com/zh1gr/pix -->
 (function () {
 // Wire v1 — compatible with PIXEL firmware 0.6.5.5+. No mesh secrets or firmware-specific IDs.
 const SERVICE="a7e10000-7c9d-46c8-b330-6a85734b5000";
-const UUID={command:"a7e10001-7c9d-46c8-b330-6a85734b5000",receipt:"a7e10002-7c9d-46c8-b330-6a85734b5000",info:"a7e10003-7c9d-46c8-b330-6a85734b5000",profile:"a7e10004-7c9d-46c8-b330-6a85734b5000",asset:"a7e10005-7c9d-46c8-b330-6a85734b5000"};
+const UUID={command:"a7e10001-7c9d-46c8-b330-6a85734b5000",receipt:"a7e10002-7c9d-46c8-b330-6a85734b5000",info:"a7e10003-7c9d-46c8-b330-6a85734b5000",profile:"a7e10004-7c9d-46c8-b330-6a85734b5000",asset:"a7e10005-7c9d-46c8-b330-6a85734b5000",otaInput:"a7e10006-7c9d-46c8-b330-6a85734b5000",otaStatus:"a7e10007-7c9d-46c8-b330-6a85734b5000"};
 const actions=[["👋","Привет"],["☕","Кофе"],["💧","Вода"],["🤸","Разминка"],["💃","Танец"],["🎧","Музыка"],["💭","Думать"],["🎉","Праздник"],["🌙","Отдых"],["⭐","Поддержка"],["🎆","Новый год"],["🎄","Рождество"]];
 const moods=["Обычное","Радость","Злость","Грусть","Удивление","Сон","Растерянность","Подмигнуть","Восторг","Скука","Скепсис","Страх"];
 const $=id=>document.getElementById(id);
@@ -207,7 +216,7 @@ function encodeCommand(op,id,ttl,duration,payload=[]){
 }
 function view(v,n){const d=v instanceof DataView?v:new DataView(v.buffer||v,v.byteOffset||0,v.byteLength);if(d.byteLength<n||d.getUint8(0)!==1)throw Error("Несовместимый BLE-протокол.");return d}
 const hex=b=>Array.from(b,n=>n.toString(16).padStart(2,"0")).join("").toUpperCase();
-function decodeInfo(v){let d=view(v,16),u=i=>d.getUint8(i);return{version:[u(1),u(2),u(3),u(4)].join("."),mac:Array.from({length:6},(_,i)=>u(i+5).toString(16).padStart(2,"0")).join(":").toUpperCase(),total:u(11),direct:u(12),caps:u(13),language:u(14),thermal:u(15),profile:d.byteLength>=28&&u(27)===1,assets:d.byteLength>=30&&u(28)===8?u(28):0,assetMask:d.byteLength>=30&&u(28)===8?u(29):0,timing:d.byteLength>=31?u(30):0,groupAsset:d.byteLength>=32&&u(31)===1,sync:d.byteLength>=27&&u(16)===1?{phase:u(17),expected:u(18),ready:u(19),acked:u(20),seconds:d.getUint16(21,true),request:d.getUint32(23,true)}:null}}
+function decodeInfo(v){let d=view(v,16),u=i=>d.getUint8(i);return{version:[u(1),u(2),u(3),u(4)].join("."),mac:Array.from({length:6},(_,i)=>u(i+5).toString(16).padStart(2,"0")).join(":").toUpperCase(),total:u(11),direct:u(12),caps:u(13),language:u(14),thermal:u(15),profile:d.byteLength>=28&&u(27)===1,assets:d.byteLength>=30&&u(28)===8?u(28):0,assetMask:d.byteLength>=30&&u(28)===8?u(29):0,timing:d.byteLength>=31?u(30):0,groupAsset:d.byteLength>=32&&u(31)===1,ota:d.byteLength>=33&&u(32)===1,sync:d.byteLength>=27&&u(16)===1?{phase:u(17),expected:u(18),ready:u(19),acked:u(20),seconds:d.getUint16(21,true),request:d.getUint32(23,true)}:null}}
 function decodeReceipt(v){let d=view(v,12),u=i=>d.getUint8(i);return{status:u(1),op:u(2),id:d.getUint32(3,true),detail:u(7),total:u(8),direct:u(9),caps:u(10)}}
 function status(t,kind="idle"){$("connectionStatus").dataset.kind=kind;$("connectionText").textContent=t}
 function notice(t,kind="idle"){$("notice").dataset.kind=kind;$("notice").textContent=t;if(kind==="error")showDiagnostic()}
@@ -215,7 +224,7 @@ function log(t){logLines.unshift(new Date().toLocaleTimeString()+"  "+t);if(logL
 function assertCurrent(s){if(session!==s||s.closed)throw Error("Соединение завершено")}
 function deadline(p,ms,label){let timer;return Promise.race([Promise.resolve(p),new Promise((_,reject)=>timer=setTimeout(()=>reject(Error(label)),ms))]).finally(()=>clearTimeout(timer))}
 function isReady(){return !!(session?.ready&&!session.closed&&session.device.gatt.connected)}
-function isFree(){return isReady()&&!session.pending&&!session.refreshing&&!session.assetJob}
+function isFree(){return isReady()&&!session.pending&&!session.refreshing&&!session.assetJob&&!session.otaJob}
 function renderInfo(){const i=session?.info;$("deviceId").hidden=!i;$("deviceId").textContent=i?"ID: "+i.mac.replace(/:/g,"").slice(-6):"";$("firmware").textContent=i?i.version:"—";$("peers").textContent=i?i.total+" / "+i.direct:"—";$("language").textContent=i?(["EN","RU","ES","KK"][i.language]||"?"):"—";$("thermal").textContent=i?(["Норма","Тепло","Горячо"][i.thermal]||"?"):"—";$("rgbSupport").textContent=i?(i.caps&cap.RGB?"RGB доступен":"На этой плате RGB нет"):"Только устройства с RGB"}
 function textLeadMs(length,caps){return caps&cap.FAST_GROUP?20000+Math.max(0,Math.ceil((length+1)/4)-8)*1000:45000}
 function strictMode(){return !!(session?.info?.sync&&$("groupPolicy").value!=="legacy")}
@@ -355,7 +364,7 @@ function renderAssetControls(){
  const s=session,available=!!(isReady()&&s.info.assets);
  $("tab-assets").hidden=!available;
  if(!available&&$("tab-assets").getAttribute("aria-selected")==="true")selectTab("actions");
- const editable=available&&!s.assetJob&&!s.pending&&!s.refreshing;
+ const editable=available&&!s.assetJob&&!s.pending&&!s.refreshing&&!s.otaJob;
  const free=editable&&!groupLocked(),slot=Number($("assetSlot").value),occupied=available&&!!(s.info.assetMask&(1<<slot));
  $("assetCanvas").style.cursor=editable?"crosshair":"default";
  for(const id of ["assetPen","assetEraser","assetTemplate","assetInvert","assetClear","assetSlot","assetLabel","assetSeconds"])$(id).disabled=!editable;
@@ -421,6 +430,156 @@ async function deleteAsset(){
   assetProgress("Слот "+(slot+1)+" очищен.");notice("Рисунок удалён из PIXEL.","ok");
  });
 }
+// Separate, local authenticated GATT OTA v1. No change to command opcodes/mesh.
+const OTA_BASE="https://raw.githubusercontent.com/zh1gr/pixel/ota/";
+const OTA_ERRORS=["OK","Неверная команда","Нет OTA-раздела","PIXEL занят групповым событием","Не совпадает смещение","Ошибка flash","SHA-256 не совпал","Образ повреждён или отклонён","Тайм-аут","Bluetooth отключён","Отменено","Плата перегрета","Другая плата или тип OLED"];
+let otaEntries=[],otaMessage="",otaExpected=null;
+function otaStatusValue(v){
+ const d=view(v,24),u=i=>d.getUint8(i);
+ const r={phase:u(1),error:u(2),flags:u(3),token:d.getUint32(4,true),received:d.getUint32(8,true),size:d.getUint32(12,true),capacity:d.getUint32(16,true),target:u(20),panel:u(21),chunk:u(22)};
+ if(r.phase>4||![3,6].includes(r.target)||r.panel>1||r.chunk<24||r.chunk>96||r.received>r.size||r.size>0x1f0000||r.capacity>0x1f0000)throw Error("Неверный OTA-статус");
+ return r;
+}
+function otaPacket(op,token,body=[]){const b=new Uint8Array(6+body.length);b[0]=1;b[1]=op;new DataView(b.buffer).setUint32(2,token,true);b.set(body,6);return b}
+function otaBody(size,target,panel,digest){const b=new Uint8Array(38);new DataView(b.buffer).setUint32(0,size,true);b[4]=target;b[5]=panel;b.set(digest,6);return b}
+function otaData(offset,part){const b=new Uint8Array(4+part.length);new DataView(b.buffer).setUint32(0,offset,true);b.set(part,4);return b}
+function otaNote(t){otaMessage=t;$("otaStatus").textContent=t}
+function otaProgress(n,total){$("otaProgress").value=total?Math.floor(n*100/total):0;$("otaPercent").textContent=total?Math.floor(n*100/total)+"% · "+n.toLocaleString()+" / "+total.toLocaleString()+" байт":"0%"}
+function renderOTA(){
+ const s=session,available=!!(isReady()&&s.info.ota);
+ $("tab-ota").hidden=!available;
+ if(!available&&$("tab-ota").getAttribute("aria-selected")==="true")selectTab("actions");
+ const free=available&&isFree()&&!groupLocked(),r=s?.otaInfo;
+ $("otaLoad").disabled=!free;$("otaManifest").disabled=!free;$("otaFile").disabled=!free;$("otaUpdate").disabled=!free||!r?.capacity;
+ $("otaRollback").disabled=!free||!r?.capacity||!(r.flags&2);$("otaCancel").disabled=!s?.otaJob||!!s.otaActivating;
+ $("otaDevice").textContent=r?"ESP32-C"+r.target+" · "+(r.panel?"жёлто-синий OLED":"монохромный OLED")+" · "+(r.capacity?Math.floor(r.capacity/1024)+" КиБ для OTA":"требуется переходная прошивка USB"):"—";
+ if(otaMessage)$("otaStatus").textContent=otaMessage;
+}
+async function otaRead(s){assertCurrent(s);const r=otaStatusValue(await deadline(s.otaStatusChar.readValue(),10000,"OTA: нет статуса"));assertCurrent(s);s.otaInfo=r;return r}
+async function otaConnect(s){
+ try{
+  s.otaInput=await deadline(s.service.getCharacteristic(UUID.otaInput),10000,"Нет OTA команды");
+  s.otaStatusChar=await deadline(s.service.getCharacteristic(UUID.otaStatus),10000,"Нет OTA статуса");
+  const r=await otaRead(s);otaEntries=[];$("otaManifest").replaceChildren();$("otaFile").value="";
+  if(otaExpected?.mac===s.info.mac){
+   otaNote(s.info.version===otaExpected.version?"Подтверждено после подключения: "+s.info.version:"После перезапуска обнаружена "+s.info.version+"; ожидалась "+otaExpected.version+". Проверь USB Serial.");
+   otaExpected=null;
+  }else otaNote(r.capacity?"Готов к обновлению. Подключи стабильное питание.":"Первая установка через USB с таблицей partitions.csv.");
+ }catch(e){if(session===s){otaNote("OTA недоступно: "+errorText(e));s.info.ota=false}}
+ finally{if(session===s)renderControls()}
+}
+function otaEntry(x){
+ if(!x||!/^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(x.version)||![3,6].includes(x.target)||![0,1].includes(x.panel)||!Number.isInteger(x.size)||x.size<256||x.size>0x1f0000||!/^([a-fA-F0-9]{64})$/.test(x.sha256))return false;
+ return x.path==="releases/"+x.version+"/pixel-c"+x.target+"-p"+x.panel+".bin";
+}
+async function otaLoadManifest(){
+ if(!isFree()||!session?.otaInfo)return;const s=session;s.refreshing=true;renderControls();
+ try{
+  const result=await deadline(fetch(OTA_BASE+"manifest.json",{cache:"no-store"}),20000,"GitHub: нет ответа");
+  if(!result.ok)throw Error("GitHub: HTTP "+result.status+" (проверь ветку ota)");
+  const m=await result.json();assertCurrent(s);
+  if(m.schema!==1||!Array.isArray(m.releases)||m.releases.length>1000)throw Error("Неверный manifest.json");
+  otaEntries=m.releases.filter(x=>otaEntry(x)&&x.target===s.otaInfo.target&&x.panel===s.otaInfo.panel&&x.size<=s.otaInfo.capacity);
+  otaEntries.sort((a,b)=>b.version.localeCompare(a.version,undefined,{numeric:true}));
+  $("otaManifest").replaceChildren();
+  for(let i=0;i<otaEntries.length;i++){const o=document.createElement("option");o.value=String(i);o.textContent=otaEntries[i].version+" · "+Math.ceil(otaEntries[i].size/1024)+" КиБ";$("otaManifest").append(o)}
+  if(otaEntries.length)$("otaManifest").value="0";
+  otaNote(otaEntries.length?"Доступно прошивок: "+otaEntries.length+". Выбери версию.":"Совместимых прошивок нет. Можно использовать локальный .bin.");
+ }catch(e){if(session===s)otaNote(errorText(e))}
+ finally{if(session===s){s.refreshing=false;renderControls()}}
+}
+function otaImageVersion(bytes,r){
+ if(bytes.length<256||bytes.length>r.capacity||bytes[0]!==0xe9||bytes[1]<1||bytes[1]>16||bytes[12]!== (r.target===3?5:13)||bytes[13]!==0)throw Error("Не приложение ESP32-C"+r.target+" или не помещается в OTA-раздел. Не используй merged/bootloader/partitions.bin.");
+ const prefix="PIXEL-OTA/1/C"+r.target+"/P"+r.panel+"/V",data=new TextDecoder("latin1").decode(bytes);
+ const at=data.indexOf(prefix);if(at<0)throw Error("Образ не соответствует PIXEL и типу OLED.");
+ const v=data.slice(at+prefix.length).match(/^(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})\x00/);
+ if(!v)throw Error("В образе нет версии PIXEL");return v[1];
+}
+async function otaWrite(s,p){assertCurrent(s);const c=s.otaInput;if(typeof c.writeValueWithResponse!=="function"&&typeof c.writeValue!=="function")throw Error("BLE write недоступен");
+ await deadline(typeof c.writeValueWithResponse==="function"?c.writeValueWithResponse(p):c.writeValue(p),10000,"OTA: запись BLE не подтверждена");assertCurrent(s)}
+function otaError(r){return Error(OTA_ERRORS[r.error]||"Ошибка OTA "+r.error)}
+async function otaWait(s,token,predicate,timeout=15000,ignoreCancel=false){
+ const end=Date.now()+timeout;
+ do{
+  if(s.otaCancel&&!ignoreCancel)throw Error("Обновление отменено");
+  const r=await otaRead(s);
+  if(r.token===token){if(r.phase===4)throw otaError(r);if(predicate(r))return r}
+  await sleep(80);
+ }while(Date.now()<end);
+ throw Error("OTA: истекло ожидание подтверждения PIXEL");
+}
+async function otaTransfer(s,bytes,digest,version){
+ let r=await otaRead(s);
+ if(!r.capacity||r.phase===1||r.phase===2||r.phase===3)throw Error("OTA сейчас недоступно; переподключись после отмены/перезапуска.");
+ if(bytes.length>r.capacity)throw Error("Образ больше раздела");
+ const token=(crypto.getRandomValues(new Uint32Array(1))[0]||1);s.otaToken=token;
+ await otaWrite(s,otaPacket(1,token,otaBody(bytes.length,r.target,r.panel,digest)));
+ r=await otaWait(s,token,x=>x.phase===1);
+ let off=r.received,retries=0;const chunk=r.chunk,batch=ios?3:6;
+ while(off<bytes.length){
+  if(s.otaCancel)throw Error("Обновление отменено");
+  let end=off;
+  for(let i=0;i<batch&&end<bytes.length;i++){
+   if(s.otaCancel)throw Error("Обновление отменено");
+   const part=bytes.subarray(end,Math.min(end+chunk,bytes.length));
+   await otaWrite(s,otaPacket(2,token,otaData(end,part)));end+=part.length;
+  }
+  // Queue is bounded; after the batch, poll device-acknowledged offset. Retry only the missing tail.
+  let current=off;const until=Date.now()+1500;
+  do{
+   if(s.otaCancel)throw Error("Обновление отменено");
+   r=await otaRead(s);if(r.token!==token||r.phase!==1)throw otaError(r);
+   if(r.received<off||r.received>end)throw Error("OTA: неверное смещение");
+   current=r.received;if(current===end)break;
+   await sleep(60);
+  }while(Date.now()<until);
+  if(current===off){if(++retries>3)throw Error("OTA: нет продвижения");}else retries=0;
+  off=current;otaProgress(off,bytes.length);otaNote("Передача "+version+" · не выключай питание");
+ }
+ await otaWrite(s,otaPacket(3,token));await otaWait(s,token,x=>x.phase===2,30000);
+ if(s.otaCancel)throw Error("Обновление отменено");
+ s.otaActivating=true;otaExpected={mac:s.info.mac,version};renderControls();
+ otaNote("Образ проверен. Применение и перезагрузка…");
+ await otaWrite(s,otaPacket(4,token));
+ await otaWait(s,token,x=>x.phase===3,10000,true);
+ otaNote("PIXEL принял образ. После перезапуска подключись снова и проверь версию "+version+".");
+}
+async function otaUpdate(){
+ if(!isFree()||groupLocked()||!session?.otaInfo?.capacity)return;
+ const s=session;s.otaJob=true;s.otaCancel=false;s.otaActivating=false;s.otaToken=0;renderControls();otaProgress(0,0);
+ try{
+  if(!globalThis.crypto?.subtle)throw Error("WebCrypto недоступен: нельзя проверить SHA-256");
+  const f=$("otaFile").files?.[0],entry=otaEntries[Number($("otaManifest").value)];
+  let bytes;
+  if(f){if(f.size> s.otaInfo.capacity)throw Error("Файл больше OTA-раздела");bytes=new Uint8Array(await f.arrayBuffer())}
+  else {
+   if(!entry||!otaEntry(entry))throw Error("Сначала выбери локальный .bin или версию GitHub");
+   otaNote("Загрузка из GitHub…");const res=await deadline(fetch(OTA_BASE+entry.path,{cache:"no-store"}),60000,"GitHub: загрузка не ответила");
+   if(!res.ok)throw Error("GitHub: HTTP "+res.status);bytes=new Uint8Array(await res.arrayBuffer());
+   if(bytes.length!==entry.size)throw Error("Размер не соответствует manifest");
+  }
+  assertCurrent(s);if(s.otaCancel)throw Error("Обновление отменено");
+  const version=otaImageVersion(bytes,s.otaInfo);
+  const digest=new Uint8Array(await crypto.subtle.digest("SHA-256",bytes));
+  if(!f&&(entry.version!==version||hex(digest).toLowerCase()!==entry.sha256.toLowerCase()))throw Error("Версия или SHA-256 не соответствует manifest");
+  if(!window.confirm("Обновить "+s.info.mac+" с "+s.info.version+" на "+version+"? "+(f?"Локальный файл: проверь его происхождение. ":"")+"Не отключай питание."))throw Error("Обновление отменено");
+  await otaTransfer(s,bytes,digest,version);
+ }catch(e){
+  if(session===s&&!s.otaActivating&&s.otaToken){try{await otaWrite(s,otaPacket(5,s.otaToken));await otaRead(s)}catch{}}
+  otaNote(s.otaActivating?"Результат перезапуска неизвестен. Подключись снова и проверь версию.":errorText(e)+" · работающий раздел не заменён.");
+ }finally{if(session===s){s.otaJob=false;s.otaActivating=false;renderControls()}}
+}
+async function otaRollback(){
+ if(!isFree()||groupLocked()||!session?.otaInfo?.capacity||!(session.otaInfo.flags&2)||!window.confirm("Переключиться на предыдущую сохранённую OTA-версию? Устройство перезагрузится."))return;
+ const s=session;s.otaJob=true;s.otaActivating=true;renderControls();
+ try{
+  const token=crypto.getRandomValues(new Uint32Array(1))[0]||1;
+  await otaWrite(s,otaPacket(6,token));await otaWait(s,token,x=>x.phase===3,10000,true);
+  otaNote("Запрошен откат. Подключись после перезапуска и проверь версию.");
+ }catch(e){otaNote("Откат: "+errorText(e)+". Проверь версию после переподключения.")}
+ finally{if(session===s){s.otaJob=false;s.otaActivating=false;renderControls()}}
+}
+
 function renderControls(){
  const ready=isReady(),free=isFree(),i=session?.info;
  $("connect").disabled=choosing||!!session;for(const id of ["connectAll","connectUuid","connectName"])$(id).disabled=$("connect").disabled;$("disconnect").hidden=!session;
@@ -450,7 +609,7 @@ function renderControls(){
  $("tab-rgb").hidden=!hasRGB;
  if(!hasRGB&&$("tab-rgb").getAttribute("aria-selected")==="true")selectTab("actions");
  $("sendRGB").disabled=!free||!hasRGB||i.thermal===2;
- renderProfileControls();renderAssetControls();
+ renderProfileControls();renderAssetControls();renderOTA();
 
 }
 function reset(s,reason,kind="idle"){
@@ -512,6 +671,7 @@ async function openConnection(mode="auto"){
   $("connectionHint").textContent="Команды идут через это устройство.";
   notice("PIXEL готов. Выбери действие или эмоцию.","ok");log("Connected "+info.version+" "+info.mac+(s.notifying?" · notify":" · polling"));
   if(info.profile)await reloadProfile();
+  if(info.ota)await otaConnect(s);
  }catch(error){
   if(s){if(session===s)reset(s,"Не удалось подключиться: "+errorText(error),"error");else if(s.device.gatt.connected&&session?.device!==s.device)try{s.device.gatt.disconnect()}catch(e){}}
   else {status("Не подключён");notice(error&&error.name==="NotFoundError"?"Устройство не выбрано. Попробуй другой режим поиска.":"Bluetooth: "+errorText(error),"error");log(errorText(error))}
@@ -627,6 +787,7 @@ $("assetLabel").addEventListener("input",()=>{assetDirty=true;renderAssetControl
 $("assetSeconds").addEventListener("input",()=>{$("assetDuration").textContent=$("assetSeconds").value+" с"});
 $("assetSave").addEventListener("click",saveAsset);$("assetLoad").addEventListener("click",loadAsset);
 $("assetShow").addEventListener("click",()=>send(17,Number($("assetSeconds").value),[Number($("assetSlot").value)],"Показ рисунка"));
+$("otaLoad").addEventListener("click",()=>otaLoadManifest());$("otaUpdate").addEventListener("click",()=>otaUpdate());$("otaCancel").addEventListener("click",()=>{if(session&&!session.otaActivating)session.otaCancel=true});$("otaRollback").addEventListener("click",()=>otaRollback());
 $("assetGroupShow").addEventListener("click",()=>send(20,Number($("assetSeconds").value),[Number($("assetSlot").value)],"Общий рисунок"));
 $("assetDelete").addEventListener("click",deleteAsset);drawAsset();
 actions.forEach(([symbol,label],i)=>{const b=document.createElement("button");b.className="action";b.dataset.send="";b.disabled=true;const icon=document.createElement("span");icon.textContent=symbol;icon.setAttribute("aria-hidden","true");const t=document.createElement("span");t.textContent=label;b.append(icon,t);b.addEventListener("click",()=>send(group?(strictMode()?9:7):2,0,[i+1],(group?"Вся сеть: ":"")+label));$("actions").append(b)});
@@ -656,7 +817,7 @@ window.__pixBoot.ready=true;
 status(initialBluetooth?"Не подключён":"Проверка BLE");
 notice(initialBluetooth?"Подключи устройство, чтобы отправлять команды.":"Web Bluetooth пока не обнаружен. Нажми «Подключить» для повторной проверки.",initialBluetooth?"idle":"busy");
 if(!initialBluetooth)showDiagnostic();
-log("PIX Web 0.2.0: "+$("diagState").textContent);
+log("PIX Web 0.2.1: "+$("diagState").textContent);
 renderControls();
 let probes=0;
 const probeTimer=setInterval(()=>{

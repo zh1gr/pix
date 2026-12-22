@@ -1,4 +1,4 @@
-# PIX Web v0.2.0
+# PIX Web v0.2.1
 
 A lightweight, static Web Bluetooth controller for the [PIXEL](https://github.com/zh1gr/pix) ESP32 companion devices. No backend, build step, framework or cloud data storage is required.
 
@@ -6,7 +6,7 @@ Live controller: https://zh1gr.github.io/pix/
 
 ## Getting started
 
-1. Flash a PIXEL with compatible firmware (v0.6.7.4 recommended).
+1. Flash a PIXEL with compatible firmware (v0.6.8.0 for OTA; v0.6.7.4 remains supported).
 2. Open the controller on an HTTPS page. On desktop/Android, use a Web Bluetooth-compatible browser; on iPhone, use Bluefy (the tested route for this project).
 3. Select a PIXEL, pair using the six-digit PIN shown on its OLED (enter all digits without a space) and wait for connection.
 4. Choose a local action, face expression, custom text or a group event. RGB controls are displayed only on a board reporting RGB capability.
@@ -20,6 +20,18 @@ The Bluetooth scan name and network address remain stable. The controller always
 ## Custom drawings
 
 With firmware v0.6.7.1+, open **Рисунки**. Draw a monochrome 64×28 bitmap using the pen or eraser, with undo/redo, invert, a face template and OLED preview. Choose one of eight persistent slots, set an optional name (24 UTF-8 bytes), and save. Load a saved drawing, edit, delete, or show it for 1–30 seconds. The footer remains untouched. Upload uses four 56-byte pieces and an explicit checked commit; interrupted transfers do not overwrite the previous slot. Drawings are static and do not alter personality. With v0.6.7.4+, use **Показать всей сети** to show a saved slot across known neighbors. The device transfers missing fragments by content ID and recipients verify the bitmap before READY; a repeat from their RAM cache avoids bitmap transfer. Preparation + COMMIT can take up to 70 seconds. Missing READY cancels before COMMIT. Older known participants can cause cancellation. Received drawings do not overwrite persistent slots. The button is hidden on firmware without the new capability.
+
+## Firmware updates (v0.6.8.0+)
+
+The first upgrade from v0.6.7.4 requires one **USB** installation with the new firmware repository's custom partitions.csv. Do not erase all flash; check preservation of NVS on one device first. The tab **Обновление** shows device chip, display type and inactive app-partition capacity (1984 KiB for the migration layout).
+
+1. Connect the device using its PIN. Use a stable power supply.
+2. Select **Проверить версии** to load the public manifest from https://raw.githubusercontent.com/zh1gr/pixel/ota/manifest.json. The firmware repository's workflow creates the ota branch on explicit publish. Only compatible chip/display files are listed. Alternatively choose a local application .bin; local file takes priority.
+3. Confirm the upgrade. Web validates size, chip header, embedded PIXEL target/version marker and SHA-256 (release file against manifest). The local file must be trusted; SHA-256 is not a publisher signature.
+4. The device receives chunks over BLE, verifies the complete image before separately activating it and restarts. Keep the page foregrounded until completion; no server or Android Studio is needed. Reconnect and verify the exact version. Cancellation or disconnect before activation keeps the working app active. A timeout after activation means result unknown until reconnect.
+5. Manual rollback is available only when the device knows a previous activated image is preserved; a new download revokes that previous-slot record before writing. Automatic bootloader rollback is conditional on the ESP-IDF/Arduino bootloader configuration and has not been hardware-tested.
+
+The OTA service uses characteristics 0006/0007 and Info byte 32 = 1. Old firmware keeps working, without the OTA tab. Device-level validation does not rely solely on the browser. Actual throughput and Bluefy transfer reliability remain to be measured. The Web mock tests validate protocol and simulated transfer, not real Bluetooth.
 
 ## Publish on GitHub Pages
 
